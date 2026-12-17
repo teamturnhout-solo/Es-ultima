@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Spaanse Werkwoorden Spraaktrainer</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 30px auto; padding: 20px; background: #f4f6f9; color: #202124; }
+    .kaart { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; }
+    h1 { font-size: 20px; color: #1a73e8; margin-top: 0; }
+    .vraag-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 20px 0; }
+    .box { background: #e8f0fe; padding: 12px; border-radius: 8px; }
+    .label { font-size: 11px; text-transform: uppercase; color: #5f6368; }
+    .waarde { font-size: 18px; font-weight: bold; color: #1a73e8; margin-top: 4px; }
+    .knoppen { display: flex; gap: 10px; justify-content: center; margin: 15px 0; }
+    button { padding: 12px 18px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+    #btnStart { background: #188038; color: white; }
+    #btnStart.luistert { background: #d93025; animation: pulse 1.2s infinite; }
+    #btnVolgende { background: #1a73e8; color: white; }
+    #btnHerhaal { background: #e8eaed; color: #3c4043; }
+    .invoer-rij { display: flex; gap: 8px; margin-top: 15px; justify-content: center; }
+    input[type="text"] { padding: 10px; font-size: 16px; border: 2px solid #dadce0; border-radius: 8px; width: 240px; text-align: center; }
+    .letters { margin-top: 8px; }
+    .letters button { padding: 6px 10px; font-size: 14px; background: #e8f0fe; color: #1a73e8; margin: 2px; }
+    #feedback { margin-top: 18px; padding: 14px; border-radius: 8px; font-size: 17px; font-weight: bold; display: none; }
+    .juist { background: #c8e6c9; color: #1b5e20; }
+    .fout { background: #ffcdd2; color: #b71c1c; }
+    .score { margin-top: 15px; font-size: 14px; color: #5f6368; }
+    .tijden { text-align: left; background: white; padding: 16px 24px; border-radius: 12px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .tijden label { display: inline-block; width: 48%; margin: 4px 0; font-size: 14px; cursor: pointer; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(217,48,37,0.6); } 70% { box-shadow: 0 0 0 10px rgba(217,48,37,0); } 100% { box-shadow: 0 0 0 0 rgba(217,48,37,0); } }
+  </style>
+</head>
+<body>
+  <div class="kaart">
+    <h1>🇪🇸 Spaanse Werkwoorden Trainer</h1>
+    <div class="vraag-grid">
+      <div class="box"><div class="label">Werkwoord</div><div class="waarde" id="ww">-</div></div>
+      <div class="box"><div class="label">Tijd / Vorm</div><div class="waarde" id="tijd">-</div></div>
+      <div class="box"><div class="label">Persoon</div><div class="waarde" id="persoon">-</div></div>
+    </div>
+
+    <div class="knoppen">
+      <button id="btnStart" onclick="toggleSpraak()">🎤 Start handsfree oefenen</button>
+      <button id="btnVolgende" onclick="volgendeVraag()">Volgende ➔</button>
+      <button id="btnHerhaal" onclick="spreek(huidig.juist)">🔊 Herhaal uitspraak</button>
+    </div>
+
+    <div id="status" style="font-size:13px; color:#5f6368;">Klik op "Start handsfree oefenen" en geef eenmalig microfoontoestemming.</div>
+    <div id="feedback"></div>
+    <div class="invoer-rij">
+      <input type="text" id="typVak" placeholder="Of typ hier..." onkeydown="if(event.key==='Enter') controleer(this.value)">
+      <button style="background:#1a73e8;color:white" onclick="controleer(document.getElementById('typVak').value)">Check</button>
+    </div>
+    <div class="letters">
+      <button onclick="voegLetter('á')">á</button><button onclick="voegLetter('é')">é</button>
+      <button onclick="voegLetter('í')">í</button><button onclick="voegLetter('ó')">ó</button>
+      <button onclick="voegLetter('ú')">ú</button><button onclick="voegLetter('ñ')">ñ</button>
+    </div>
+
+    <div class="score">Juist: <strong id="scJuist">0</strong> | Fout: <strong id="scFout">0</strong></div>
+  </div>
+
+  <div class="tijden">
+    <strong>Actieve tijden & vormen:</strong><br>
+    <label><input type="checkbox" class="tijdCheck" value="presente" checked onchange="volgendeVraag()"> presente</label>
+    <label><input type="checkbox" class="tijdCheck" value="haber + voltooid deelwoord" checked onchange="volgendeVraag()"> haber + voltooid deelwoord</label>
+    <label><input type="checkbox" class="tijdCheck" value="estar + gerundio" checked onchange="volgendeVraag()"> estar + gerundio</label>
+    <label><input type="checkbox" class="tijdCheck" value="ir a + infinitief" checked onchange="volgendeVraag()"> ir a + infinitief</label>
+    <label><input type="checkbox" class="tijdCheck" value="acabar de + infinitief" checked onchange="volgendeVraag()"> acabar de + infinitief</label>
+    <label><input type="checkbox" class="tijdCheck" value="pretérito indefinido" onchange="volgendeVraag()"> pretérito indefinido</label>
+    <label><input type="checkbox" class="tijdCheck" value="pretérito imperfecto" onchange="volgendeVraag()"> pretérito imperfecto</label>
+    <label><input type="checkbox" class="tijdCheck" value="imperativo" onchange="volgendeVraag()"> imperativo</label>
+  </div>
+<script>
+const db = {
+  'cansarse': { p:['me canso','te cansas','se cansa','nos cansamos','os cansáis','se cansan'], g:'cansándome|cansándote|cansándose|cansándonos|cansándoos|cansándose', pp:'cansado', ind:['me cansé','te cansaste','se cansó','nos cansamos','os cansasteis','se cansaron'], imp:['me cansaba','te cansabas','se cansaba','nos cansábamos','os cansabais','se cansaban'], imper:['cánsate','cánsese','cansémonos','cansaos','cánsense'] },
+  'ponerse': { p:['me pongo','te pones','se pone','nos ponemos','os ponéis','se ponen'], g:'poniéndome|poniéndote|poniéndose|poniéndonos|poniéndoos|poniéndose', pp:'puesto', ind:['me puse','te pusiste','se puso','nos pusimos','os pusisteis','se pusieron'], imp:['me ponía','te ponías','se ponía','nos poníamos','os poníais','se ponían'], imper:['ponte','póngase','pongámonos','poneos','pónganse'] },
+  'relajarse': { p:['me relajo','te relajas','se relaja','nos relajamos','os relajáis','se relajan'], g:'relajándome|relajándote|relajándose|relajándonos|relajándoos|relajándose', pp:'relajado', ind:['me relajé','te relajaste','se relajó','nos relajamos','os relajasteis','se relajaron'], imp:['me relajaba','te relajabas','se relajaba','nos relajábamos','os relajabais','se relajaban'], imper:['relájate','relájese','relajémonos','relajaos','relájense'] },
+  'dividir': { p:['divido','divides','divide','dividimos','dividís','dividen'], g:'dividiendo', pp:'dividido', ind:['dividí','dividiste','dividió','dividimos','dividisteis','dividieron'], imp:['dividía','dividías','dividía','dividíamos','dividíais','dividían'], imper:['divide','divida','dividamos','dividid','dividan'] },
+  'sentirse': { p:['me siento','te sientes','se siente','nos sentimos','os sentís','se sienten'], g:'sintiéndome|sintiéndote|sintiéndose|sintiéndonos|sintiéndoos|sintiéndose', pp:'sentido', ind:['me sentí','te sentiste','se sintió','nos sentimos','os sentisteis','se sintieron'], imp:['me sentía','te sentías','se sentía','nos sentíamos','os sentíais','se sentían'], imper:['siéntete','siéntase','sintámonos','sentíos','siéntanse'] },
+  'morirse': { p:['me muero','te mueres','se muere','nos morimos','os morís','se mueren'], g:'muriéndome|muriéndote|muriéndose|muriéndonos|muriéndoos|muriéndose', pp:'muerto', ind:['me morí','te moriste','se murió','nos morimos','os moristeis','se murieron'], imp:['me moría','te morías','se moría','nos moríamos','os moríais','se morían'], imper:['muérete','muérase','murámonos','moríos','muéranse'] },
+  'preferir': { p:['prefiero','prefieres','prefiere','preferimos','preferís','prefieren'], g:'prefiriendo', pp:'preferido', ind:['preferí','preferiste','prefirió','preferimos','preferisteis','prefirieron'], imp:['prefería','preferías','prefería','preferíamos','preferíais','preferían'], imper:['prefiere','prefiera','prefiramos','preferid','prefieran'] },
+  'sentarse': { p:['me siento','te sientas','se sienta','nos sentamos','os sentáis','se sientan'], g:'sentándome|sentándote|sentándose|sentándonos|sentándoos|sentándose', pp:'sentado', ind:['me senté','te sentaste','se sentó','nos sentamos','os sentasteis','se sentaron'], imp:['me sentaba','te sentabas','se sentaba','nos sentábamos','os sentabais','se sentaban'], imper:['siéntate','siéntese','sentémonos','sentaos','siéntense'] },
+  'acostarse': { p:['me acuesto','te acuestas','se acuesta','nos acostamos','os acostáis','se acuestan'], g:'acostándome|acostándote|acostándose|acostándonos|acostándoos|acostándose', pp:'acostado', ind:['me acosté','te acostaste','se acostó','nos acostamos','os acostasteis','se acostaron'], imp:['me acostaba','te acostabas','se acostaba','nos acostábamos','os acostabais','se acostaban'], imper:['acuéstate','acuéstese','acostémonos','acostaos','acuéstense'] },
+  'dormirse': { p:['me duermo','te duermes','se duerme','nos dormimos','os dormís','se duermen'], g:'durmiéndome|durmiéndote|durmiéndose|durmiéndonos|durmiéndoos|durmiéndose', pp:'dormido', ind:['me dormí','te dormiste','se durmió','nos dormimos','os dormisteis','se durmieron'], imp:['me dormía','te dormías','se dormía','nos dormíamos','os dormíais','se dormían'], imper:['duérmete','duérmase','durmámonos','dormíos','duérmanse'] },
+  'quedarse': { p:['me quedo','te quedas','se queda','nos quedamos','os quedáis','se quedan'], g:'quedándome|quedándote|quedándose|quedándonos|quedándoos|quedándose', pp:'quedado', ind:['me quedé','te quedaste','se quedó','nos quedamos','os quedasteis','se quedaron'], imp:['me quedaba','te quedabas','se quedaba','nos quedábamos','os quedabais','se quedaban'], imper:['quédate','quédese','quedémonos','quedaos','quédense'] },
+  'irse': { p:['me voy','te vas','se va','nos vamos','os vais','se van'], g:'yéndome|yéndote|yéndose|yéndonos|yéndoos|yéndose', pp:'ido', ind:['me fui','te fuiste','se fue','nos fuimos','os fuisteis','se fueron'], imp:['me iba','te ibas','se iba','nos íbamos','os ibais','se iban'], imper:['vete','váyase','vámonos','idos','váyanse'] },
+  'llamarse': { p:['me llamo','te llamas','se llama','nos llamamos','os llamáis','se llaman'], g:'llamándome|llamándote|llamándose|llamándonos|llamándoos|llamándose', pp:'llamado', ind:['me llamé','te llamaste','se llamó','nos llamamos','os llamasteis','se llamaron'], imp:['me llamaba','te llamabas','se llamaba','nos llamábamos','os llamabais','se llamaban'], imper:['llámate','llámese','llamémonos','llamaos','llámense'] },
+  'conducir': { p:['conduzco','conduces','conduce','conducimos','conducís','conducen'], g:'conduciendo', pp:'conducido', ind:['conduje','condujiste','condujo','condujimos','condujisteis','condujeron'], imp:['conducía','conducías','conducía','conducíamos','conducíais','conducían'], imper:['conduce','conduzca','conduzcamos','conducid','conduzcan'] },
+  'conocer': { p:['conozco','conoces','conoce','conocemos','conocéis','conocen'], g:'conociendo', pp:'conocido', ind:['conocí','conociste','conoció','conocimos','conocisteis','conocieron'], imp:['conocía','conocías','conocía','conocíamos','conocíais','conocían'], imper:['conoce','conozca','conozcamos','conoced','conozcan'] },
+  'contar': { p:['cuento','cuentas','cuenta','contamos','contáis','cuentan'], g:'contando', pp:'contado', ind:['conté','contaste','contó','contamos','contasteis','contaron'], imp:['contaba','contabas','contaba','contábamos','contabais','contaban'], imper:['cuenta','cuente','contemos','contad','cuenten'] },
+  'dar': { p:['doy','das','da','damos','dais','dan'], g:'dando', pp:'dado', ind:['di','diste','dio','dimos','disteis','dieron'], imp:['daba','dabas','daba','dábamos','dabais','daban'], imper:['da','dé','demos','dad','den'] },
+  'decir': { p:['digo','dices','dice','decimos','decís','dicen'], g:'diciendo', pp:'dicho', ind:['dije','dijiste','dijo','dijimos','dijisteis','dijeron'], imp:['decía','decías','decía','decíamos','decíais','decían'], imper:['di','diga','digamos','decid','digan'] },
+  'dormir': { p:['duermo','duermes','duerme','dormimos','dormís','duermen'], g:'durmiendo', pp:'dormido', ind:['dormí','dormiste','durmió','dormimos','dormisteis','durmieron'], imp:['dormía','dormías','dormía','dormíamos','dormíais','dormían'], imper:['duerme','duerma','durmamos','dormid','duerman'] },
+  'enviar': { p:['envío','envías','envía','enviamos','enviáis','envían'], g:'enviando', pp:'enviado', ind:['envié','enviaste','envió','enviamos','enviasteis','enviaron'], imp:['enviaba','enviabas','enviaba','enviábamos','enviabais','enviaban'], imper:['envía','envíe','enviemos','enviad','envíen'] },
+  'escribir': { p:['escribo','escribes','escribe','escribimos','escribís','escriben'], g:'escribiendo', pp:'escrito', ind:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'], imp:['escribía','escribías','escribía','escribíamos','escribíais','escribían'], imper:['escribe','escriba','escribamos','escribid','escriban'] },
+  'estar': { p:['estoy','estás','está','estamos','estáis','están'], g:'estando', pp:'estado', ind:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'], imp:['estaba','estabas','estaba','estábamos','estabais','estaban'], imper:['está','esté','estemos','estad','estén'] },
+  'haber': { p:['he','has','ha','hemos','habéis','han'], g:'habiendo', pp:'habido', ind:['hube','hubiste','hubo','hubimos','hubisteis','hubieron'], imp:['había','habías','había','habíamos','habíais','habían'], imper:['he','haya','hayamos','habed','hayan'] },
+  'hacer': { p:['hago','haces','hace','hacemos','hacéis','hacen'], g:'haciendo', pp:'hecho', ind:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'], imp:['hacía','hacías','hacía','hacíamos','hacíais','hacían'], imper:['haz','haga','hagamos','haced','hagan'] },
+  'incluir': { p:['incluyo','incluyes','incluye','incluimos','incluís','incluyen'], g:'incluyendo', pp:'incluido', ind:['incluí','incluiste','incluyó','incluimos','incluisteis','incluyeron'], imp:['incluía','incluías','incluía','incluíamos','incluíais','incluían'], imper:['incluye','incluya','incluyamos','incluid','incluyan'] },
+  'ir': { p:['voy','vas','va','vamos','vais','van'], g:'yendo', pp:'ido', ind:['fui','fuiste','fue','fuimos','fuisteis','fueron'], imp:['iba','ibas','iba','íbamos','ibais','iban'], imper:['ve','vaya','vamos','id','vayan'] },
+  'jugar': { p:['juego','juegas','juega','jugamos','jugáis','juegan'], g:'jugando', pp:'jugado', ind:['jugué','jugaste','jugó','jugamos','jugasteis','jugaron'], imp:['jugaba','jugabas','jugaba','jugábamos','jugabais','jugaban'], imper:['juega','juegue','juguemos','jugad','jueguen'] },
+  'morir': { p:['muero','mueres','muere','morimos','morís','mueren'], g:'muriendo', pp:'muerto', ind:['morí','moriste','murió','morimos','moristeis','murieron'], imp:['moría','morías','moría','moríamos','moríais','morían'], imper:['muere','muera','muramos','morid','mueran'] },
+  'oír': { p:['oigo','oyes','oye','oímos','oís','oyen'], g:'oyendo', pp:'oído', ind:['oí','oíste','oyó','oímos','oísteis','oyeron'], imp:['oía','oías','oía','oíamos','oíais','oían'], imper:['oye','oiga','oigamos','oíd','oigan'] },
+  'pedir': { p:['pido','pides','pide','pedimos','pedís','piden'], g:'pidiendo', pp:'pedido', ind:['pedí','pediste','pidió','pedimos','pedisteis','pidieron'], imp:['pedía','pedías','pedía','pedíamos','pedíais','pedían'], imper:['pide','pida','pidamos','pedid','pidan'] },
+  'pensar': { p:['pienso','piensas','piensa','pensamos','pensáis','piensan'], g:'pensando', pp:'pensado', ind:['pensé','pensaste','pensó','pensamos','pensasteis','pensaron'], imp:['pensaba','pensabas','pensaba','pensábamos','pensabais','pensaban'], imper:['piensa','piense','pensemos','pensad','piensen'] },
+  'poder': { p:['puedo','puedes','puede','podemos','podéis','pueden'], g:'pudiendo', pp:'podido', ind:['pude','pudiste','pudo','pudimos','pudisteis','pudieron'], imp:['podía','podías','podía','podíamos','podíais','podían'], imper:['puede','pueda','podamos','poded','puedan'] },
+  'poner': { p:['pongo','pones','pone','ponemos','ponéis','ponen'], g:'poniendo', pp:'puesto', ind:['puse','pusiste','puso','pusimos','pusisteis','pusieron'], imp:['ponía','ponías','ponía','poníamos','poníais','ponían'], imper:['pon','ponga','pongamos','poned','pongan'] },
+  'querer': { p:['quiero','quieres','quiere','queremos','queréis','quieren'], g:'queriendo', pp:'querido', ind:['quise','quisiste','quiso','quisimos','quisisteis','quisieron'], imp:['quería','querías','quería','queríamos','queríais','querían'], imper:['quiere','quiera','queramos','quered','quieran'] },
+  'romper': { p:['rompo','rompes','rompe','rompemos','rompéis','rompen'], g:'rompiendo', pp:'roto', ind:['rompí','rompiste','rompió','rompimos','rompisteis','rompieron'], imp:['rompía','rompías','rompía','rompíamos','rompíais','rompían'], imper:['rompe','rompa','rompamos','romped','rompan'] },
+  'saber': { p:['sé','sabes','sabe','sabemos','sabéis','saben'], g:'sabiendo', pp:'sabido', ind:['supe','supiste','supo','supimos','supisteis','supieron'], imp:['sabía','sabías','sabía','sabíamos','sabíais','sabían'], imper:['sabe','sepa','sepamos','sabed','sepan'] },
+  'salir': { p:['salgo','sales','sale','salimos','salís','salen'], g:'saliendo', pp:'salido', ind:['salí','saliste','salió','salimos','salisteis','salieron'], imp:['salía','salías','salía','salíamos','salíais','salían'], imper:['sal','salga','salgamos','salid','salgan'] },
+  'sentir': { p:['siento','sientes','siente','sentimos','sentís','sienten'], g:'sintiendo', pp:'sentido', ind:['sentí','sentiste','sintió','sentimos','sentisteis','sintieron'], imp:['sentía','sentías','sentía','sentíamos','sentíais','sentían'], imper:['siente','sienta','sintamos','sentid','sientan'] },
+  'ser': { p:['soy','eres','es','somos','sois','son'], g:'siendo', pp:'sido', ind:['fui','fuiste','fue','fuimos','fuisteis','fueron'], imp:['era','eras','era','éramos','erais','eran'], imper:['sé','sea','seamos','sed','sean'] },
+  'tener': { p:['tengo','tienes','tiene','tenemos','tenéis','tienen'], g:'teniendo', pp:'tenido', ind:['tuve','tuviste','tuvo','tuvimos','tuvisteis','tuvieron'], imp:['tenía','tenías','tenía','teníamos','teníais','tenían'], imper:['ten','tenga','tengamos','tened','tengan'] },
+  'traer': { p:['traigo','traes','trae','traemos','traéis','traen'], g:'trayendo', pp:'traído', ind:['traje','trajiste','trajo','trajimos','trajisteis','trajeron'], imp:['traía','traías','traía','traíamos','traíais','traían'], imper:['trae','traiga','traigamos','traed','traigan'] },
+  'venir': { p:['vengo','vienes','viene','venimos','venís','vienen'], g:'viniendo', pp:'venido', ind:['vine','viniste','vino','vinimos','vinisteis','vinieron'], imp:['venía','venías','venía','veníamos','veníais','venían'], imper:['ven','venga','vengamos','venid','vengan'] },
+  'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
+  'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
+};
+const personen = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
+const impPersonen = ['tú', 'usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ustedes'];
+const prons = ['me', 'te', 'se', 'nos', 'os', 'se'];
+const haber = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+const estar = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
+const irA = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
+const acabar = ['acabo', 'acabas', 'acaba', 'acabamos', 'acabáis', 'acaban'];
+
+let huidig = { ww:'', tijd:'', persoon:'', juist:'' };
+let vorigePersoon = '';
+let juistScore = 0, foutScore = 0;
+let actiefLuisteren = false;
+let rec = null;
+
+function norm(s) { return s.toLowerCase().trim().replace(/[.!?¡¿]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+
+function volgendeVraag() {
+  const actieveTijden = Array.from(document.querySelectorAll('.tijdCheck:checked')).map(c => c.value);
+  if (!actieveTijden.length) return;
+  const wws = Object.keys(db);
+  const ww = wws[Math.floor(Math.random() * wws.length)];
+  const tijd = actieveTijden[Math.floor(Math.random() * actieveTijden.length)];
+  const d = db[ww];
+  const isWed = ww.endsWith('se');
+  const stamInf = isWed ? ww.slice(0,-2) : ww;
+
+  let pIdx = Math.floor(Math.random() * (tijd === 'imperativo' ? 5 : 6));
+  const lijstP = tijd === 'imperativo' ? impPersonen : personen;
+  if (lijstP[pIdx] === vorigePersoon) pIdx = (pIdx + 1) % lijstP.length;
+  vorigePersoon = lijstP[pIdx];
+
+  let juist = '';
+  if (tijd === 'presente') juist = d.p[pIdx];
+  else if (tijd === 'haber + voltooid deelwoord') juist = (isWed ? prons[pIdx] + ' ' : '') + haber[pIdx] + ' ' + d.pp;
+  else if (tijd === 'estar + gerundio') juist = estar[pIdx] + ' ' + (isWed ? d.g.split('|')[pIdx] : d.g);
+  else if (tijd === 'ir a + infinitief') juist = irA[pIdx] + ' a ' + (isWed ? stamInf + prons[pIdx] : stamInf);
+  else if (tijd === 'acabar de + infinitief') juist = acabar[pIdx] + ' de ' + (isWed ? stamInf + prons[pIdx] : stamInf);
+  else if (tijd === 'pretérito indefinido') juist = d.ind[pIdx];
+  else if (tijd === 'pretérito imperfecto') juist = d.imp[pIdx];
+  else if (tijd === 'imperativo') juist = d.imper[pIdx];
+
+  huidig = { ww, tijd, persoon: lijstP[pIdx], juist };
+  document.getElementById('ww').innerText = ww;
+  document.getElementById('tijd').innerText = tijd;
+  document.getElementById('persoon').innerText = lijstP[pIdx];
+  document.getElementById('typVak').value = '';
+  document.getElementById('feedback').style.display = 'none';
+  if (actiefLuisteren) startLuisteren();
+}
+function spreek(tekst) {
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(tekst);
+  u.lang = 'es-ES'; u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function controleer(antw) {
+  if (!antw.trim()) return;
+  const fb = document.getElementById('feedback');
+  fb.style.display = 'block';
+  if (norm(antw) === norm(huidig.juist)) {
+    juistScore++;
+    fb.className = 'juist';
+    fb.innerText = 'Juist! (' + huidig.juist + ')';
+  } else {
+    foutScore++;
+    fb.className = 'fout';
+    fb.innerText = 'Fout — juiste vorm: ' + huidig.juist + ' (jij zei: ' + antw + ')';
+  }
+  document.getElementById('scJuist').innerText = juistScore;
+  document.getElementById('scFout').innerText = foutScore;
+  spreek(huidig.juist);
+  setTimeout(volgendeVraag, 2200);
+}
+
+function voegLetter(l) {
+  const v = document.getElementById('typVak');
+  v.value += l; v.focus();
+}
+
+function toggleSpraak() {
+  actiefLuisteren = !actiefLuisteren;
+  const btn = document.getElementById('btnStart');
+  if (actiefLuisteren) {
+    btn.classList.add('luistert'); btn.innerText = '🔴 Luistert automatisch... (klik om te stoppen)';
+    startLuisteren();
+  } else {
+    btn.classList.remove('luistert'); btn.innerText = '🎤 Start handsfree oefenen';
+    if (rec) rec.stop();
+  }
+}
+
+function startLuisteren() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Gebruik Google Chrome.'); return; }
+  if (rec) try { rec.stop(); } catch(e){}
+  rec = new SR();
+  rec.lang = 'es-ES'; rec.interimResults = false;
+  rec.onresult = (e) => {
+    const tekst = e.results[0][0].transcript;
+    document.getElementById('typVak').value = tekst;
+    controleer(tekst);
+  };
+  rec.onend = () => {
+    if (actiefLuisteren && document.getElementById('feedback').style.display === 'none') {
+      try { rec.start(); } catch(e){}
+    }
+  };
+  try { rec.start(); } catch(e){}
+}
+
+volgendeVraag();
+</script>
+</body>
+</html>
