@@ -4,43 +4,147 @@
   <meta charset="UTF-8">
   <title>Spaanse Werkwoorden Spraaktrainer</title>
   <style>
-    body { font-family: Arial, sans-serif; max-width: 650px; margin: 30px auto; padding: 20px; background: #f4f6f9; color: #202124; }
-    .kaart { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; }
-    h1 { font-size: 20px; color: #1a73e8; margin-top: 0; }
-    .vraag-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 20px 0; }
-    .box { background: #e8f0fe; padding: 12px; border-radius: 8px; }
-    .label { font-size: 11px; text-transform: uppercase; color: #5f6368; }
-    .waarde { font-size: 18px; font-weight: bold; color: #1a73e8; margin-top: 4px; }
+    :root {
+      --bg-pagina: #f5efe6;
+      --bg-kaart: #fbf7f0;
+      --tekst-hoofd: #3b3228;
+      --tekst-sub: #6e6254;
+      --accent: #2e6b5e;
+      --box-bg: #efe6d8;
+      --knop-sec-bg: #e6dccb;
+      --knop-sec-tekst: #3b3228;
+      --rand: #d8ccb8;
+      --invoer-bg: #fffdf9;
+      --juist-bg: #d4e6d2;
+      --juist-tekst: #1e4d23;
+      --fout-bg: #f2d5d5;
+      --fout-tekst: #7a2222;
+    }
+
+    body.thema-donker {
+      --bg-pagina: #181a1b;
+      --bg-kaart: #242628;
+      --tekst-hoofd: #e2dfd9;
+      --tekst-sub: #9e9b94;
+      --accent: #6ab09f;
+      --box-bg: #2f3235;
+      --knop-sec-bg: #36393c;
+      --knop-sec-tekst: #e2dfd9;
+      --rand: #42464a;
+      --invoer-bg: #1e2022;
+      --juist-bg: #233d27;
+      --juist-tekst: #a5d6a7;
+      --fout-bg: #472525;
+      --fout-tekst: #ef9a9a;
+    }
+
+    body.thema-licht {
+      --bg-pagina: #f4f6f9;
+      --bg-kaart: #ffffff;
+      --tekst-hoofd: #202124;
+      --tekst-sub: #5f6368;
+      --accent: #1a73e8;
+      --box-bg: #e8f0fe;
+      --knop-sec-bg: #e8eaed;
+      --knop-sec-tekst: #3c4043;
+      --rand: #dadce0;
+      --invoer-bg: #ffffff;
+      --juist-bg: #c8e6c9;
+      --juist-tekst: #1b5e20;
+      --fout-bg: #ffcdd2;
+      --fout-tekst: #b71c1c;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 24px auto;
+      padding: 20px;
+      background: var(--bg-pagina);
+      color: var(--tekst-hoofd);
+      transition: background 0.25s, color 0.25s;
+    }
+    .kaart {
+      background: var(--bg-kaart);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .top-balk {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 20px; color: var(--accent); margin: 0; }
+    .thema-kiezer { display: flex; gap: 6px; }
+    .thema-knop {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: bold;
+      border-radius: 6px;
+      border: 1px solid var(--rand);
+      background: var(--box-bg);
+      color: var(--tekst-hoofd);
+      cursor: pointer;
+    }
+    .thema-knop.actief {
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .vraag-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 18px 0; }
+    .box { background: var(--box-bg); padding: 12px; border-radius: 8px; }
+    .label { font-size: 11px; text-transform: uppercase; color: var(--tekst-sub); }
+    .waarde { font-size: 18px; font-weight: bold; color: var(--accent); margin-top: 4px; }
     .knoppen { display: flex; gap: 10px; justify-content: center; margin: 15px 0; flex-wrap: wrap; }
     button { padding: 12px 18px; font-size: 15px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
-    #btnStart { background: #188038; color: white; }
-    #btnStart.luistert { background: #d93025; animation: pulse 1.2s infinite; }
-    #btnVolgende { background: #1a73e8; color: white; }
-    #btnHerhaal { background: #e8eaed; color: #3c4043; }
+    #btnStart { background: #2b7a4b; color: white; }
+    #btnStart.luistert { background: #c53929; animation: pulse 1.2s infinite; }
+    #btnVolgende { background: var(--accent); color: white; }
+    #btnHerhaal { background: var(--knop-sec-bg); color: var(--knop-sec-tekst); }
     .tijd-instelling {
       display: inline-flex; align-items: center; gap: 8px;
-      margin: 8px 0 12px 0; padding: 6px 14px; background: #f1f3f4; border-radius: 8px; font-size: 14px;
+      margin: 8px 0 12px 0; padding: 6px 14px; background: var(--box-bg); border-radius: 8px; font-size: 14px;
     }
     .tijd-instelling input {
       width: 55px; padding: 4px; font-size: 15px; text-align: center;
-      border: 1px solid #dadce0; border-radius: 6px; font-weight: bold;
+      border: 1px solid var(--rand); border-radius: 6px; font-weight: bold;
+      background: var(--invoer-bg); color: var(--tekst-hoofd);
     }
     .invoer-rij { display: flex; gap: 8px; margin-top: 15px; justify-content: center; }
-    input[type="text"] { padding: 10px; font-size: 16px; border: 2px solid #dadce0; border-radius: 8px; width: 240px; text-align: center; }
+    input[type="text"] {
+      padding: 10px; font-size: 16px; border: 2px solid var(--rand); border-radius: 8px;
+      width: 240px; text-align: center; background: var(--invoer-bg); color: var(--tekst-hoofd);
+    }
     .letters { margin-top: 8px; }
-    .letters button { padding: 6px 10px; font-size: 14px; background: #e8f0fe; color: #1a73e8; margin: 2px; }
+    .letters button { padding: 6px 10px; font-size: 14px; background: var(--box-bg); color: var(--accent); margin: 2px; }
     #feedback { margin-top: 18px; padding: 14px; border-radius: 8px; font-size: 17px; font-weight: bold; display: none; }
-    .juist { background: #c8e6c9; color: #1b5e20; }
-    .fout { background: #ffcdd2; color: #b71c1c; }
-    .score { margin-top: 15px; font-size: 14px; color: #5f6368; }
-    .tijden { text-align: left; background: white; padding: 16px 24px; border-radius: 12px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .juist { background: var(--juist-bg); color: var(--juist-tekst); }
+    .fout { background: var(--fout-bg); color: var(--fout-tekst); }
+    .score { margin-top: 15px; font-size: 14px; color: var(--tekst-sub); }
+    .tijden {
+      text-align: left; background: var(--bg-kaart); padding: 16px 24px;
+      border-radius: 12px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
     .tijden label { display: inline-block; width: 48%; margin: 4px 0; font-size: 14px; cursor: pointer; }
-    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(217,48,37,0.6); } 70% { box-shadow: 0 0 0 10px rgba(217,48,37,0); } 100% { box-shadow: 0 0 0 0 rgba(217,48,37,0); } }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(197,57,41,0.6); } 70% { box-shadow: 0 0 0 10px rgba(197,57,41,0); } 100% { box-shadow: 0 0 0 0 rgba(197,57,41,0); } }
   </style>
 </head>
 <body>
   <div class="kaart">
-    <h1>🇪🇸 Spaanse Werkwoorden Trainer</h1>
+    <div class="top-balk">
+      <h1>🇪🇸 Spaanse Werkwoorden Trainer</h1>
+      <div class="thema-kiezer">
+        <button class="thema-knop actief" id="btnSepia" onclick="zetThema('sepia')">📖 Sepia</button>
+        <button class="thema-knop" id="btnDonker" onclick="zetThema('donker')">🌙 Donker</button>
+        <button class="thema-knop" id="btnLicht" onclick="zetThema('licht')">☀️ Licht</button>
+      </div>
+    </div>
+
     <div class="vraag-grid">
       <div class="box"><div class="label">Werkwoord</div><div class="waarde" id="ww">-</div></div>
       <div class="box"><div class="label">Persoon</div><div class="waarde" id="persoon">-</div></div>
@@ -58,11 +162,11 @@
       <input type="number" id="luisterTijd" value="10" min="2" max="60" onchange="slaTijdOp()">
     </div>
 
-    <div id="status" style="font-size:13px; color:#5f6368;">Klik op "Start handsfree oefenen" en geef eenmalig microfoontoestemming.</div>
+    <div id="status" style="font-size:13px; color:var(--tekst-sub);">Klik op "Start handsfree oefenen" en geef eenmalig microfoontoestemming.</div>
     <div id="feedback"></div>
     <div class="invoer-rij">
       <input type="text" id="typVak" placeholder="Of typ / verbeter hier..." onfocus="pauzeerTimerVoorTypen()" oninput="pauzeerTimerVoorTypen()" onkeydown="if(event.key==='Enter') controleer(this.value)">
-      <button style="background:#1a73e8;color:white" onclick="controleer(document.getElementById('typVak').value)">Check</button>
+      <button style="background:var(--accent);color:white" onclick="controleer(document.getElementById('typVak').value)">Check</button>
     </div>
     <div class="letters">
       <button onclick="voegLetter('á')">á</button><button onclick="voegLetter('é')">é</button>
@@ -86,6 +190,7 @@
   </div>
 <script>
 const STANDAARD_LUISTER_TIJD = 10;
+
 const db = {
   'cansarse': { p:['me canso','te cansas','se cansa','nos cansamos','os cansáis','se cansan'], g:'cansándome|cansándote|cansándose|cansándonos|cansándoos|cansándose', pp:'cansado', ind:['me cansé','te cansaste','se cansó','nos cansamos','os cansasteis','se cansaron'], imp:['me cansaba','te cansabas','se cansaba','nos cansábamos','os cansabais','se cansaban'], imper:['cánsate','cánsese','cansémonos','cansaos','cánsense'] },
   'ponerse': { p:['me pongo','te pones','se pone','nos ponemos','os ponéis','se ponen'], g:'poniéndome|poniéndote|poniéndose|poniéndonos|poniéndoos|poniéndose', pp:'puesto', ind:['me puse','te pusiste','se puso','nos pusimos','os pusisteis','se pusieron'], imp:['me ponía','te ponías','se ponía','nos poníamos','os poníais','se ponían'], imper:['ponte','póngase','pongámonos','poneos','pónganse'] },
@@ -108,6 +213,7 @@ const db = {
   'dormir': { p:['duermo','duermes','duerme','dormimos','dormís','duermen'], g:'durmiendo', pp:'dormido', ind:['dormí','dormiste','durmió','dormimos','dormisteis','durmieron'], imp:['dormía','dormías','dormía','dormíamos','dormíais','dormían'], imper:['duerme','duerma','durmamos','dormid','duerman'] },
   'enviar': { p:['envío','envías','envía','enviamos','enviáis','envían'], g:'enviando', pp:'enviado', ind:['envié','enviaste','envió','enviamos','enviasteis','enviaron'], imp:['enviaba','enviabas','enviaba','enviábamos','enviabais','enviaban'], imper:['envía','envíe','enviemos','enviad','envíen'] },
   'escribir': { p:['escribo','escribes','escribe','escribimos','escribís','escriben'], g:'escribiendo', pp:'escrito', ind:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'], imp:['escribía','escribías','escribía','escribíamos','escribíais','escribían'], imper:['escribe','escriba','escribamos','escribid','escriban'] },
+
   'estar': { p:['estoy','estás','está','estamos','estáis','están'], g:'estando', pp:'estado', ind:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'], imp:['estaba','estabas','estaba','estábamos','estabais','estaban'], imper:['está','esté','estemos','estad','estén'] },
   'haber': { p:['he','has','ha','hemos','habéis','han'], g:'habiendo', pp:'habido', ind:['hube','hubiste','hubo','hubimos','hubisteis','hubieron'], imp:['había','habías','había','habíamos','habíais','habían'], imper:['he','haya','hayamos','habed','hayan'] },
   'hacer': { p:['hago','haces','hace','hacemos','hacéis','hacen'], g:'haciendo', pp:'hecho', ind:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'], imp:['hacía','hacías','hacía','hacíamos','hacíais','hacíais'], imper:['haz','haga','hagamos','haced','hagan'] },
@@ -132,6 +238,7 @@ const db = {
   'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
   'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
 };
+
 const personen = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
 const impPersonen = ['tú', 'usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ustedes'];
 const prons = ['me', 'te', 'se', 'nos', 'os', 'se'];
@@ -150,6 +257,20 @@ let opgeslagenTekst = '';
 let huidigeTekst = '';
 let vraagBeantwoord = false;
 let handmatigAanHetTypen = false;
+
+function zetThema(thema) {
+  document.body.className = '';
+  if (thema === 'donker') document.body.classList.add('thema-donker');
+  if (thema === 'licht') document.body.classList.add('thema-licht');
+
+  document.getElementById('btnSepia').classList.toggle('actief', thema === 'sepia');
+  document.getElementById('btnDonker').classList.toggle('actief', thema === 'donker');
+  document.getElementById('btnLicht').classList.toggle('actief', thema === 'licht');
+  localStorage.setItem('spaans_thema', thema);
+}
+
+const bewaardThema = localStorage.getItem('spaans_thema') || 'sepia';
+zetThema(bewaardThema);
 
 function haalLuisterSeconden() {
   const invoer = parseInt(document.getElementById('luisterTijd').value, 10);
@@ -361,3 +482,4 @@ volgendeVraag();
 </script>
 </body>
 </html>
+
