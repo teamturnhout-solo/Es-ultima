@@ -2,6 +2,7 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Spaanse Werkwoorden Spraaktrainer</title>
   <style>
     :root {
@@ -22,8 +23,8 @@
       --rand: #dadce0; --invoer-bg: #ffffff; --juist-bg: #c8e6c9; --juist-tekst: #1b5e20;
       --fout-bg: #ffcdd2; --fout-tekst: #b71c1c;
     }
-    body { font-family: Arial, sans-serif; max-width: 650px; margin: 24px auto; padding: 20px; background: var(--bg-pagina); color: var(--tekst-hoofd); transition: background 0.25s, color 0.25s; }
-    .kaart { background: var(--bg-kaart); padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; }
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 20px auto; padding: 16px; background: var(--bg-pagina); color: var(--tekst-hoofd); transition: background 0.25s, color 0.25s; }
+    .kaart { background: var(--bg-kaart); padding: 22px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; }
     .top-balk { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     h1 { font-size: 20px; color: var(--accent); margin: 0; }
     .thema-kiezer { display: flex; gap: 6px; }
@@ -78,7 +79,7 @@
       <label for="luisterTijd">⏱️ Luistertijd (seconden):</label>
       <input type="number" id="luisterTijd" value="10" min="2" max="60" onchange="slaTijdOp()">
     </div>
-    <div id="status" style="font-size:13px; color:var(--tekst-sub);">Klik op "Start handsfree oefenen" en geef eenmalig microfoontoestemming.</div>
+    <div id="status" style="font-size:13px; color:var(--tekst-sub);">Klik op de groene knop en geef eenmalig microfoontoestemming.</div>
     <div id="feedback"></div>
     <div class="invoer-rij">
       <input type="text" id="typVak" placeholder="Of typ / verbeter hier..." onfocus="pauzeerTimerVoorTypen()" oninput="pauzeerTimerVoorTypen()" onkeydown="if(event.key==='Enter') controleer(this.value)">
@@ -157,6 +158,7 @@ const haber = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
 const estar = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
 const irA = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
 const acabar = ['acabo', 'acabas', 'acaba', 'acabamos', 'acabáis', 'acaban'];
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 let huidig = { ww:'', tijd:'', persoon:'', juist:'' }, vorigePersoon = '', juistScore = 0, foutScore = 0;
 let actiefLuisteren = false, rec = null, stilteTimer = null, herstartTimer = null;
@@ -255,7 +257,18 @@ function volgendeVraag() {
   document.getElementById('typVak').blur();
   document.getElementById('feedback').style.display = 'none';
 
-  if (actiefLuisteren) startLuisteren();
+  if (actiefLuisteren) {
+    if (isIOS) {
+      actiefLuisteren = false;
+      stopMicrofoonVolledig();
+      const btn = document.getElementById('btnStart');
+      btn.classList.remove('luistert');
+      btn.innerText = '🎤 Tik voor volgend woord';
+      document.getElementById('status').innerText = 'Tik 1x op de groene knop om in te spreken.';
+    } else {
+      startLuisteren();
+    }
+  }
 }
 function spreek(tekst) {
   if (!('speechSynthesis' in window) || !tekst) return;
@@ -301,11 +314,11 @@ function toggleSpraak() {
   const btn = document.getElementById('btnStart'), seconden = haalLuisterSeconden();
   if (actiefLuisteren) {
     handmatigAanHetTypen = false; btn.classList.add('luistert');
-    btn.innerText = '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
+    btn.innerText = isIOS ? '🔴 Spreek nu in... (tik om te stoppen)' : '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
     startLuisteren();
   } else {
     stopMicrofoonVolledig(); btn.classList.remove('luistert');
-    btn.innerText = '🎤 Start handsfree oefenen';
+    btn.innerText = isIOS ? '🎤 Tik voor volgend woord' : '🎤 Start handsfree oefenen';
     document.getElementById('status').innerText = 'Microfoon gestopt.';
   }
 }
@@ -330,28 +343,32 @@ function startLuisteren() {
 
   const seconden = haalLuisterSeconden();
   if ((opgeslagenTekst + ' ' + huidigeTekst).trim() === '') {
-    document.getElementById('status').innerText = 'Spreek antwoord in (wacht ' + seconden + ' sec na stilte)...';
+    document.getElementById('status').innerText = isIOS ? '🔴 Spreek antwoord nu in...' : 'Spreek antwoord in (wacht ' + seconden + ' sec na stilte)...';
   }
 
   rec = new SR();
   rec.lang = 'es-ES';
-  rec.continuous = true;
+  rec.continuous = !isIOS;
   rec.interimResults = true;
-  resetStilteTimer();
+  if (!isIOS) resetStilteTimer();
 
   rec.onresult = (e) => {
     if (!actiefLuisteren || vraagBeantwoord || handmatigAanHetTypen) return;
     let voorlopig = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const stukje = e.results[i][0].transcript;
-      if (e.results[i].isFinal) opgeslagenTekst = (opgeslagenTekst + ' ' + stukje).trim();
-      else voorlopig += stukje;
+      if (e.results[i].isFinal) {
+        if (!isIOS) opgeslagenTekst = (opgeslagenTekst + ' ' + stukje).trim();
+        else voorlopig += stukje;
+      } else {
+        voorlopig += stukje;
+      }
     }
     huidigeTekst = voorlopig.trim();
     const totaal = (opgeslagenTekst + ' ' + huidigeTekst).trim();
     document.getElementById('typVak').value = totaal;
-    document.getElementById('status').innerText = 'Gehoord: "' + totaal + '" (controleert over ' + haalLuisterSeconden() + ' sec)...';
-    resetStilteTimer();
+    document.getElementById('status').innerText = 'Gehoord: "' + totaal + '"';
+    if (!isIOS) resetStilteTimer();
   };
 
   rec.onerror = (e) => {
@@ -366,10 +383,22 @@ function startLuisteren() {
       opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
       huidigeTekst = '';
     }
-    if (!vraagBeantwoord) {
+    if (!vraagBeantwoord && !isIOS) {
       herstartTimer = setTimeout(() => {
         if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
       }, 200);
+    } else if (isIOS && !vraagBeantwoord) {
+      const totaal = opgeslagenTekst.trim();
+      if (totaal !== '') {
+        controleer(totaal);
+      } else {
+        actiefLuisteren = false;
+        stopMicrofoonVolledig();
+        const btn = document.getElementById('btnStart');
+        btn.classList.remove('luistert');
+        btn.innerText = '🎤 Tik voor volgend woord';
+        document.getElementById('status').innerText = 'Niets gehoord. Tik opnieuw op de groene knop.';
+      }
     }
   };
 
