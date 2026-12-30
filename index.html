@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Spaanse Werkwoorden Spraaktrainer</title>
+  <meta name="apple-mobile-web-app-title" content="Spaans">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232e6b5e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='bold' font-size='76' fill='%23fbf7f0'%3EES%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232e6b5e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='bold' font-size='76' fill='%23fbf7f0'%3EES%3C/text%3E%3C/svg%3E">
+  <title>Spaans</title>
   <style>
     :root {
       --bg-pagina: #f5efe6; --bg-kaart: #fbf7f0; --tekst-hoofd: #3b3228; --tekst-sub: #6e6254;
@@ -50,8 +53,13 @@
     .juist { background: var(--juist-bg); color: var(--juist-tekst); }
     .fout { background: var(--fout-bg); color: var(--fout-tekst); }
     .score { margin-top: 15px; font-size: 14px; color: var(--tekst-sub); }
-    .tijden { text-align: left; background: var(--bg-kaart); padding: 16px 24px; border-radius: 12px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .tijden, .nieuw-paneel { text-align: left; background: var(--bg-kaart); padding: 16px 24px; border-radius: 12px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
     .tijden label { display: inline-block; width: 48%; margin: 4px 0; font-size: 14px; cursor: pointer; }
+    .nieuw-veld { margin-top: 10px; }
+    .nieuw-veld label { display: block; font-size: 12px; font-weight: bold; color: var(--tekst-sub); margin-bottom: 4px; }
+    .nieuw-veld input { width: 100%; box-sizing: border-box; text-align: left; padding: 8px 10px; font-size: 14px; }
+    .eigen-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--box-bg); padding: 4px 10px; border-radius: 14px; font-size: 13px; margin: 4px 4px 0 0; }
+    .eigen-tag button { padding: 2px 6px; font-size: 11px; background: var(--fout-bg); color: var(--fout-tekst); border-radius: 50%; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(197,57,41,0.6); } 70% { box-shadow: 0 0 0 10px rgba(197,57,41,0); } 100% { box-shadow: 0 0 0 0 rgba(197,57,41,0); } }
   </style>
 </head>
@@ -103,6 +111,49 @@
     <label><input type="checkbox" class="tijdCheck" value="pretérito imperfecto" checked onchange="volgendeVraag()"> pretérito imperfecto</label>
     <label><input type="checkbox" class="tijdCheck" value="imperativo" checked onchange="volgendeVraag()"> imperativo</label>
   </div>
+  <div style="text-align:center; margin-top:16px;">
+    <button id="btnToggleNieuw" style="background:var(--accent); color:white;" onclick="toggleNieuwWerkwoord()">➕ Nieuw werkwoord toevoegen</button>
+  </div>
+  <div id="nieuwWerkwoordBox" class="nieuw-paneel" style="display:none;">
+    <strong>➕ Nieuw werkwoord invoegen</strong>
+    <div class="nieuw-veld">
+      <label for="nwInf">Heel werkwoord (bijv. hablar, comer, vivir, levantarse):</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="nwInf" placeholder="bijv. hablar">
+        <button type="button" style="background:var(--knop-sec-bg); color:var(--knop-sec-tekst); white-space:nowrap;" onclick="vulAutomatischIn()">✨ Vul automatisch in</button>
+      </div>
+    </div>
+    <div class="nieuw-veld">
+      <label for="nwPres">Presente (6 vormen, gescheiden door komma):</label>
+      <input type="text" id="nwPres" placeholder="hablo, hablas, habla, hablamos, habláis, hablan">
+    </div>
+    <div class="nieuw-veld">
+      <label for="nwGer">Gerundio (of 6 vormen met | bij wederkerend):</label>
+      <input type="text" id="nwGer" placeholder="hablando">
+    </div>
+    <div class="nieuw-veld">
+      <label for="nwPp">Voltooid deelwoord (participio):</label>
+      <input type="text" id="nwPp" placeholder="hablado">
+    </div>
+    <div class="nieuw-veld">
+      <label for="nwInd">Pretérito indefinido (6 vormen met komma):</label>
+      <input type="text" id="nwInd" placeholder="hablé, hablaste, habló, hablamos, hablasteis, hablaron">
+    </div>
+    <div class="nieuw-veld">
+      <label for="nwImp">Pretérito imperfecto (6 vormen met komma):</label>
+      <input type="text" id="nwImp" placeholder="hablaba, hablabas, hablaba, hablábamos, hablabais, hablaban">
+    </div>
+    <div class="nieuw-veld">
+      <label for="nwImper">Imperativo (5 vormen: tú, usted, nosotros, vosotros, ustedes):</label>
+      <input type="text" id="nwImper" placeholder="habla, hable, hablemos, hablad, hablen">
+    </div>
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" style="background:#2b7a4b; color:white;" onclick="slaNieuwWerkwoordOp()">💾 Opslaan &amp; toevoegen</button>
+      <button type="button" style="background:var(--knop-sec-bg); color:var(--knop-sec-tekst);" onclick="toggleNieuwWerkwoord()">Sluiten</button>
+    </div>
+    <div id="nwMelding" style="margin-top:8px; font-size:13px; font-weight:bold;"></div>
+    <div id="eigenLijstBox" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--rand);"></div>
+  </div>
 <script>
 const STANDAARD_LUISTER_TIJD = 10;
 const db = {
@@ -151,6 +202,9 @@ const db = {
   'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
   'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
 };
+const eigenOpgeslagen = JSON.parse(localStorage.getItem('spaans_eigen_ww') || '{}');
+Object.assign(db, eigenOpgeslagen);
+
 const personen = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
 const impPersonen = ['tú', 'usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ustedes'];
 const prons = ['me', 'te', 'se', 'nos', 'os', 'se'];
@@ -182,6 +236,102 @@ function haalLuisterSeconden() {
 function slaTijdOp() { localStorage.setItem('spaans_luistertijd', haalLuisterSeconden()); }
 const bewaardeTijd = localStorage.getItem('spaans_luistertijd');
 if (bewaardeTijd) document.getElementById('luisterTijd').value = bewaardeTijd;
+
+function toggleNieuwWerkwoord() {
+  const box = document.getElementById('nieuwWerkwoordBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  if (box.style.display === 'block') toonEigenWerkwoorden();
+}
+
+function vulAutomatischIn() {
+  const inf = document.getElementById('nwInf').value.trim().toLowerCase();
+  const meld = document.getElementById('nwMelding');
+  if (!inf) { meld.style.color = 'var(--fout-tekst)'; meld.innerText = 'Typ eerst een Spaans werkwoord in.'; return; }
+  const isWed = inf.endsWith('se');
+  const basis = isWed ? inf.slice(0, -2) : inf;
+  const uitg = basis.slice(-2);
+  const stam = basis.slice(0, -2);
+  if (!['ar', 'er', 'ir'].includes(uitg)) {
+    meld.style.color = 'var(--fout-tekst)';
+    meld.innerText = 'Eindigt niet op -ar, -er of -ir. Vul de velden handmatig in.';
+    return;
+  }
+  let p = [], g = '', pp = '', ind = [], imp = [], imper = [];
+  if (uitg === 'ar') {
+    p = [stam+'o', stam+'as', stam+'a', stam+'amos', stam+'áis', stam+'an'];
+    g = stam+'ando'; pp = stam+'ado';
+    ind = [stam+'é', stam+'aste', stam+'ó', stam+'amos', stam+'asteis', stam+'aron'];
+    imp = [stam+'aba', stam+'abas', stam+'aba', stam+'ábamos', stam+'abais', stam+'aban'];
+    imper = [stam+'a', stam+'e', stam+'emos', stam+'ad', stam+'en'];
+  } else if (uitg === 'er') {
+    p = [stam+'o', stam+'es', stam+'e', stam+'emos', stam+'éis', stam+'en'];
+    g = stam+'iendo'; pp = stam+'ido';
+    ind = [stam+'í', stam+'iste', stam+'ió', stam+'imos', stam+'isteis', stam+'ieron'];
+    imp = [stam+'ía', stam+'ías', stam+'ía', stam+'íamos', stam+'íais', stam+'ían'];
+    imper = [stam+'e', stam+'a', stam+'amos', stam+'ed', stam+'an'];
+  } else {
+    p = [stam+'o', stam+'es', stam+'e', stam+'imos', stam+'ís', stam+'en'];
+    g = stam+'iendo'; pp = stam+'ido';
+    ind = [stam+'í', stam+'iste', stam+'ió', stam+'imos', stam+'isteis', stam+'ieron'];
+    imp = [stam+'ía', stam+'ías', stam+'ía', stam+'íamos', stam+'íais', stam+'ían'];
+    imper = [stam+'e', stam+'a', stam+'amos', stam+'id', stam+'an'];
+  }
+  if (isWed) {
+    p = p.map((v, i) => prons[i] + ' ' + v);
+    ind = ind.map((v, i) => prons[i] + ' ' + v);
+    imp = imp.map((v, i) => prons[i] + ' ' + v);
+    const gAccent = g.replace('ando', 'ándo').replace('iendo', 'iéndo');
+    g = [gAccent+'me', gAccent+'te', gAccent+'se', gAccent+'nos', gAccent+'os', gAccent+'se'].join('|');
+    imper = [imper[0]+'te', imper[1]+'se', imper[2].slice(0,-1)+'monos', imper[3].slice(0,-1)+'os', imper[4]+'se'];
+  }
+  document.getElementById('nwPres').value = p.join(', ');
+  document.getElementById('nwGer').value = g;
+  document.getElementById('nwPp').value = pp;
+  document.getElementById('nwInd').value = ind.join(', ');
+  document.getElementById('nwImp').value = imp.join(', ');
+  document.getElementById('nwImper').value = imper.join(', ');
+  meld.style.color = 'var(--juist-tekst)';
+  meld.innerText = 'Automatisch ingevuld! Controleer op onregelmatigheden en klik op Opslaan.';
+}
+function slaNieuwWerkwoordOp() {
+  const inf = document.getElementById('nwInf').value.trim().toLowerCase();
+  const p = document.getElementById('nwPres').value.split(',').map(s => s.trim()).filter(Boolean);
+  const g = document.getElementById('nwGer').value.trim();
+  const pp = document.getElementById('nwPp').value.trim();
+  const ind = document.getElementById('nwInd').value.split(',').map(s => s.trim()).filter(Boolean);
+  const imp = document.getElementById('nwImp').value.split(',').map(s => s.trim()).filter(Boolean);
+  const imper = document.getElementById('nwImper').value.split(',').map(s => s.trim()).filter(Boolean);
+  const meld = document.getElementById('nwMelding');
+
+  if (!inf || p.length !== 6 || !g || !pp || ind.length !== 6 || imp.length !== 6 || imper.length !== 5) {
+    meld.style.color = 'var(--fout-tekst)';
+    meld.innerText = 'Vul alle velden volledig in (6 vormen bij presente/indefinido/imperfecto en 5 bij imperativo).';
+    return;
+  }
+  const nieuwObj = { p, g, pp, ind, imp, imper };
+  db[inf] = nieuwObj;
+  eigenOpgeslagen[inf] = nieuwObj;
+  localStorage.setItem('spaans_eigen_ww', JSON.stringify(eigenOpgeslagen));
+  meld.style.color = 'var(--juist-tekst)';
+  meld.innerText = '✅ "' + inf + '" is opgeslagen en toegevoegd aan je oefenlijst!';
+  toonEigenWerkwoorden();
+}
+
+function verwijderEigenWerkwoord(ww) {
+  delete db[ww];
+  delete eigenOpgeslagen[ww];
+  localStorage.setItem('spaans_eigen_ww', JSON.stringify(eigenOpgeslagen));
+  toonEigenWerkwoorden();
+  if (huidig.ww === ww) volgendeVraag();
+}
+
+function toonEigenWerkwoorden() {
+  const box = document.getElementById('eigenLijstBox');
+  const lijst = Object.keys(eigenOpgeslagen);
+  if (!lijst.length) { box.innerHTML = '<span style="font-size:12px;color:var(--tekst-sub);">Nog geen eigen werkwoorden toegevoegd.</span>'; return; }
+  box.innerHTML = '<div style="font-size:12px;font-weight:bold;color:var(--tekst-sub);margin-bottom:4px;">Jouw toegevoegde werkwoorden:</div>' +
+    lijst.map(w => '<span class="eigen-tag">' + w + ' <button type="button" onclick="verwijderEigenWerkwoord(\'' + w + '\')">✕</button></span>').join('');
+}
 
 function norm(s) {
   return s.toLowerCase().trim().replace(/[.!?¡¿,]/g,'').replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -343,7 +493,7 @@ function startLuisteren() {
 
   rec = new SR();
   rec.lang = 'es-ES';
-  rec.continuous = true;
+  rec.continuous = !isIOS;
   rec.interimResults = true;
   resetStilteTimer();
 
