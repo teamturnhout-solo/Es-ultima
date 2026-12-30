@@ -61,7 +61,7 @@
     <div id="status" style="font-size:13px; color:#5f6368;">Klik op "Start handsfree oefenen" en geef eenmalig microfoontoestemming.</div>
     <div id="feedback"></div>
     <div class="invoer-rij">
-      <input type="text" id="typVak" placeholder="Of typ hier..." onkeydown="if(event.key==='Enter') controleer(this.value)">
+      <input type="text" id="typVak" placeholder="Of typ / verbeter hier..." onfocus="pauzeerTimerVoorTypen()" oninput="pauzeerTimerVoorTypen()" onkeydown="if(event.key==='Enter') controleer(this.value)">
       <button style="background:#1a73e8;color:white" onclick="controleer(document.getElementById('typVak').value)">Check</button>
     </div>
     <div class="letters">
@@ -86,6 +86,7 @@
   </div>
 <script>
 const STANDAARD_LUISTER_TIJD = 10;
+
 const db = {
   'cansarse': { p:['me canso','te cansas','se cansa','nos cansamos','os cansáis','se cansan'], g:'cansándome|cansándote|cansándose|cansándonos|cansándoos|cansándose', pp:'cansado', ind:['me cansé','te cansaste','se cansó','nos cansamos','os cansasteis','se cansaron'], imp:['me cansaba','te cansabas','se cansaba','nos cansábamos','os cansabais','se cansaban'], imper:['cánsate','cánsese','cansémonos','cansaos','cánsense'] },
   'ponerse': { p:['me pongo','te pones','se pone','nos ponemos','os ponéis','se ponen'], g:'poniéndome|poniéndote|poniéndose|poniéndonos|poniéndoos|poniéndose', pp:'puesto', ind:['me puse','te pusiste','se puso','nos pusimos','os pusisteis','se pusieron'], imp:['me ponía','te ponías','se ponía','nos poníamos','os poníais','se ponían'], imper:['ponte','póngase','pongámonos','poneos','pónganse'] },
@@ -108,9 +109,10 @@ const db = {
   'dormir': { p:['duermo','duermes','duerme','dormimos','dormís','duermen'], g:'durmiendo', pp:'dormido', ind:['dormí','dormiste','durmió','dormimos','dormisteis','durmieron'], imp:['dormía','dormías','dormía','dormíamos','dormíais','dormían'], imper:['duerme','duerma','durmamos','dormid','duerman'] },
   'enviar': { p:['envío','envías','envía','enviamos','enviáis','envían'], g:'enviando', pp:'enviado', ind:['envié','enviaste','envió','enviamos','enviasteis','enviaron'], imp:['enviaba','enviabas','enviaba','enviábamos','enviabais','enviaban'], imper:['envía','envíe','enviemos','enviad','envíen'] },
   'escribir': { p:['escribo','escribes','escribe','escribimos','escribís','escriben'], g:'escribiendo', pp:'escrito', ind:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'], imp:['escribía','escribías','escribía','escribíamos','escribíais','escribían'], imper:['escribe','escriba','escribamos','escribid','escriban'] },
+
   'estar': { p:['estoy','estás','está','estamos','estáis','están'], g:'estando', pp:'estado', ind:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'], imp:['estaba','estabas','estaba','estábamos','estabais','estaban'], imper:['está','esté','estemos','estad','estén'] },
   'haber': { p:['he','has','ha','hemos','habéis','han'], g:'habiendo', pp:'habido', ind:['hube','hubiste','hubo','hubimos','hubisteis','hubieron'], imp:['había','habías','había','habíamos','habíais','habían'], imper:['he','haya','hayamos','habed','hayan'] },
-  'hacer': { p:['hago','haces','hace','hacemos','hacéis','hacen'], g:'haciendo', pp:'hecho', ind:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'], imp:['hacía','hacías','hacía','hacíamos','hacíais','hacían'], imper:['haz','haga','hagamos','haced','hagan'] },
+  'hacer': { p:['hago','haces','hace','hacemos','hacéis','hacen'], g:'haciendo', pp:'hecho', ind:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'], imp:['hacía','hacías','hacía','hacíamos','hacíais','hacíais'], imper:['haz','haga','hagamos','haced','hagan'] },
   'incluir': { p:['incluyo','incluyes','incluye','incluimos','incluís','incluyen'], g:'incluyendo', pp:'incluido', ind:['incluí','incluiste','incluyó','incluimos','incluisteis','incluyeron'], imp:['incluía','incluías','incluía','incluíamos','incluíais','incluían'], imper:['incluye','incluya','incluyamos','incluid','incluyan'] },
   'ir': { p:['voy','vas','va','vamos','vais','van'], g:'yendo', pp:'ido', ind:['fui','fuiste','fue','fuimos','fuisteis','fueron'], imp:['iba','ibas','iba','íbamos','ibais','iban'], imper:['ve','vaya','vamos','id','vayan'] },
   'jugar': { p:['juego','juegas','juega','jugamos','jugáis','juegan'], g:'jugando', pp:'jugado', ind:['jugué','jugaste','jugó','jugamos','jugasteis','jugaron'], imp:['jugaba','jugabas','jugaba','jugábamos','jugabais','jugaban'], imper:['juega','juegue','juguemos','jugad','jueguen'] },
@@ -132,6 +134,7 @@ const db = {
   'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
   'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
 };
+
 const personen = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
 const impPersonen = ['tú', 'usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ustedes'];
 const prons = ['me', 'te', 'se', 'nos', 'os', 'se'];
@@ -149,6 +152,7 @@ let stilteTimer = null;
 let opgeslagenTekst = '';
 let huidigeTekst = '';
 let vraagBeantwoord = false;
+let handmatigAanHetTypen = false;
 
 function haalLuisterSeconden() {
   const invoer = parseInt(document.getElementById('luisterTijd').value, 10);
@@ -164,6 +168,14 @@ if (bewaardeTijd) document.getElementById('luisterTijd').value = bewaardeTijd;
 
 function norm(s) {
   return s.toLowerCase().trim().replace(/[.!?¡¿]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function pauzeerTimerVoorTypen() {
+  handmatigAanHetTypen = true;
+  clearTimeout(stilteTimer);
+  if (!vraagBeantwoord) {
+    document.getElementById('status').innerText = 'Aan het typen... Druk op Enter of Check om na te kijken.';
+  }
 }
 
 function volgendeVraag() {
@@ -193,6 +205,7 @@ function volgendeVraag() {
 
   huidig = { ww, tijd, persoon: lijstP[pIdx], juist };
   vraagBeantwoord = false;
+  handmatigAanHetTypen = false;
   opgeslagenTekst = '';
   huidigeTekst = '';
 
@@ -200,6 +213,7 @@ function volgendeVraag() {
   document.getElementById('tijd').innerText = tijd;
   document.getElementById('persoon').innerText = lijstP[pIdx];
   document.getElementById('typVak').value = '';
+  document.getElementById('typVak').blur();
   document.getElementById('feedback').style.display = 'none';
 
   if (actiefLuisteren) startLuisteren();
@@ -215,6 +229,7 @@ function spreek(tekst) {
 function controleer(antw) {
   if (!antw.trim() || vraagBeantwoord) return;
   vraagBeantwoord = true;
+  handmatigAanHetTypen = false;
   clearTimeout(stilteTimer);
 
   const fb = document.getElementById('feedback');
@@ -226,7 +241,7 @@ function controleer(antw) {
   } else {
     foutScore++;
     fb.className = 'fout';
-    fb.innerText = 'Fout — juiste vorm: ' + huidig.juist + ' (jij zei: ' + antw + ')';
+    fb.innerText = 'Fout — juiste vorm: ' + huidig.juist + ' (jij gaf: ' + antw + ')';
   }
   document.getElementById('scJuist').innerText = juistScore;
   document.getElementById('scFout').innerText = foutScore;
@@ -235,8 +250,10 @@ function controleer(antw) {
 }
 
 function voegLetter(l) {
+  pauzeerTimerVoorTypen();
   const v = document.getElementById('typVak');
-  v.value += l; v.focus();
+  v.value += l;
+  v.focus();
 }
 
 function toggleSpraak() {
@@ -244,6 +261,7 @@ function toggleSpraak() {
   const btn = document.getElementById('btnStart');
   const seconden = haalLuisterSeconden();
   if (actiefLuisteren) {
+    handmatigAanHetTypen = false;
     btn.classList.add('luistert');
     btn.innerText = '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
     startLuisteren();
@@ -258,9 +276,10 @@ function toggleSpraak() {
 
 function resetStilteTimer() {
   clearTimeout(stilteTimer);
+  if (handmatigAanHetTypen) return;
   const seconden = haalLuisterSeconden();
   stilteTimer = setTimeout(() => {
-    if (!actiefLuisteren || vraagBeantwoord) return;
+    if (!actiefLuisteren || vraagBeantwoord || handmatigAanHetTypen) return;
     const totaal = (opgeslagenTekst + ' ' + huidigeTekst).trim();
     if (totaal !== '') {
       controleer(totaal);
@@ -287,7 +306,7 @@ function startLuisteren() {
   resetStilteTimer();
 
   rec.onresult = (e) => {
-    if (vraagBeantwoord) return;
+    if (vraagBeantwoord || handmatigAanHetTypen) return;
     let tussenstand = '';
     for (let i = 0; i < e.results.length; i++) {
       tussenstand += e.results[i][0].transcript;
@@ -300,7 +319,7 @@ function startLuisteren() {
   };
 
   rec.onend = () => {
-    if (huidigeTekst !== '' && !vraagBeantwoord) {
+    if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) {
       opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
       huidigeTekst = '';
     }
@@ -318,3 +337,4 @@ volgendeVraag();
 </script>
 </body>
 </html>
+
