@@ -157,7 +157,6 @@ const haber = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
 const estar = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
 const irA = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
 const acabar = ['acabo', 'acabas', 'acaba', 'acabamos', 'acabáis', 'acaban'];
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 let huidig = { ww:'', tijd:'', persoon:'', juist:'' }, vorigePersoon = '', juistScore = 0, foutScore = 0;
 let actiefLuisteren = false, rec = null, stilteTimer = null, herstartTimer = null;
@@ -256,16 +255,7 @@ function volgendeVraag() {
   document.getElementById('typVak').blur();
   document.getElementById('feedback').style.display = 'none';
 
-  if (actiefLuisteren) {
-    if (isIOS) {
-      actiefLuisteren = false; stopMicrofoonVolledig();
-      const btn = document.getElementById('btnStart');
-      btn.classList.remove('luistert'); btn.innerText = '🎤 Tik om in te spreken';
-      document.getElementById('status').innerText = 'iPhone: tik op de knop om het volgende woord in te spreken.';
-    } else {
-      startLuisteren();
-    }
-  }
+  if (actiefLuisteren) startLuisteren();
 }
 function spreek(tekst) {
   if (!('speechSynthesis' in window) || !tekst) return;
@@ -311,11 +301,11 @@ function toggleSpraak() {
   const btn = document.getElementById('btnStart'), seconden = haalLuisterSeconden();
   if (actiefLuisteren) {
     handmatigAanHetTypen = false; btn.classList.add('luistert');
-    btn.innerText = isIOS ? '🔴 Spreek nu in... (tik om te stoppen)' : '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
+    btn.innerText = '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
     startLuisteren();
   } else {
     stopMicrofoonVolledig(); btn.classList.remove('luistert');
-    btn.innerText = isIOS ? '🎤 Tik om in te spreken' : '🎤 Start handsfree oefenen';
+    btn.innerText = '🎤 Start handsfree oefenen';
     document.getElementById('status').innerText = 'Microfoon gestopt.';
   }
 }
@@ -335,7 +325,7 @@ function resetStilteTimer() {
 function startLuisteren() {
   if (!actiefLuisteren) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Spraakherkenning wordt niet ondersteund in deze browser.'); return; }
+  if (!SR) { alert('Open deze pagina op iPhone in Safari voor spraakherkenning.'); return; }
   stopMicrofoonVolledig();
 
   const seconden = haalLuisterSeconden();
@@ -344,7 +334,9 @@ function startLuisteren() {
   }
 
   rec = new SR();
-  rec.lang = 'es-ES'; rec.continuous = !isIOS; rec.interimResults = true;
+  rec.lang = 'es-ES';
+  rec.continuous = true;
+  rec.interimResults = true;
   resetStilteTimer();
 
   rec.onresult = (e) => {
@@ -363,22 +355,21 @@ function startLuisteren() {
   };
 
   rec.onerror = (e) => {
-    if (e.error !== 'no-speech' && e.error !== 'aborted') document.getElementById('status').innerText = 'Microfoonmelding: ' + e.error;
+    if (e.error !== 'no-speech' && e.error !== 'aborted') {
+      document.getElementById('status').innerText = 'Microfoonmelding: ' + e.error;
+    }
   };
 
   rec.onend = () => {
     if (!actiefLuisteren) return;
-    if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) { opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim(); huidigeTekst = ''; }
-    if (!vraagBeantwoord && !isIOS) {
-      herstartTimer = setTimeout(() => { if (actiefLuisteren && !vraagBeantwoord) startLuisteren(); }, 200);
-    } else if (isIOS && !vraagBeantwoord) {
-      const totaal = opgeslagenTekst.trim();
-      if (totaal !== '') controleer(totaal);
-      else {
-        actiefLuisteren = false; stopMicrofoonVolledig();
-        const btn = document.getElementById('btnStart'); btn.classList.remove('luistert'); btn.innerText = '🎤 Tik om in te spreken';
-        document.getElementById('status').innerText = 'Niets gehoord. Tik opnieuw op de knop om te spreken.';
-      }
+    if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) {
+      opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
+      huidigeTekst = '';
+    }
+    if (!vraagBeantwoord) {
+      herstartTimer = setTimeout(() => {
+        if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
+      }, 200);
     }
   };
 
