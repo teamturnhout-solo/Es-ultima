@@ -5,97 +5,30 @@
   <title>Spaanse Werkwoorden Spraaktrainer</title>
   <style>
     :root {
-      --bg-pagina: #f5efe6;
-      --bg-kaart: #fbf7f0;
-      --tekst-hoofd: #3b3228;
-      --tekst-sub: #6e6254;
-      --accent: #2e6b5e;
-      --box-bg: #efe6d8;
-      --knop-sec-bg: #e6dccb;
-      --knop-sec-tekst: #3b3228;
-      --rand: #d8ccb8;
-      --invoer-bg: #fffdf9;
-      --juist-bg: #d4e6d2;
-      --juist-tekst: #1e4d23;
-      --fout-bg: #f2d5d5;
-      --fout-tekst: #7a2222;
+      --bg-pagina: #f5efe6; --bg-kaart: #fbf7f0; --tekst-hoofd: #3b3228; --tekst-sub: #6e6254;
+      --accent: #2e6b5e; --box-bg: #efe6d8; --knop-sec-bg: #e6dccb; --knop-sec-tekst: #3b3228;
+      --rand: #d8ccb8; --invoer-bg: #fffdf9; --juist-bg: #d4e6d2; --juist-tekst: #1e4d23;
+      --fout-bg: #f2d5d5; --fout-tekst: #7a2222;
     }
-
     body.thema-donker {
-      --bg-pagina: #181a1b;
-      --bg-kaart: #242628;
-      --tekst-hoofd: #e2dfd9;
-      --tekst-sub: #9e9b94;
-      --accent: #6ab09f;
-      --box-bg: #2f3235;
-      --knop-sec-bg: #36393c;
-      --knop-sec-tekst: #e2dfd9;
-      --rand: #42464a;
-      --invoer-bg: #1e2022;
-      --juist-bg: #233d27;
-      --juist-tekst: #a5d6a7;
-      --fout-bg: #472525;
-      --fout-tekst: #ef9a9a;
+      --bg-pagina: #181a1b; --bg-kaart: #242628; --tekst-hoofd: #e2dfd9; --tekst-sub: #9e9b94;
+      --accent: #6ab09f; --box-bg: #2f3235; --knop-sec-bg: #36393c; --knop-sec-tekst: #e2dfd9;
+      --rand: #42464a; --invoer-bg: #1e2022; --juist-bg: #233d27; --juist-tekst: #a5d6a7;
+      --fout-bg: #472525; --fout-tekst: #ef9a9a;
     }
-
     body.thema-licht {
-      --bg-pagina: #f4f6f9;
-      --bg-kaart: #ffffff;
-      --tekst-hoofd: #202124;
-      --tekst-sub: #5f6368;
-      --accent: #1a73e8;
-      --box-bg: #e8f0fe;
-      --knop-sec-bg: #e8eaed;
-      --knop-sec-tekst: #3c4043;
-      --rand: #dadce0;
-      --invoer-bg: #ffffff;
-      --juist-bg: #c8e6c9;
-      --juist-tekst: #1b5e20;
-      --fout-bg: #ffcdd2;
-      --fout-tekst: #b71c1c;
+      --bg-pagina: #f4f6f9; --bg-kaart: #ffffff; --tekst-hoofd: #202124; --tekst-sub: #5f6368;
+      --accent: #1a73e8; --box-bg: #e8f0fe; --knop-sec-bg: #e8eaed; --knop-sec-tekst: #3c4043;
+      --rand: #dadce0; --invoer-bg: #ffffff; --juist-bg: #c8e6c9; --juist-tekst: #1b5e20;
+      --fout-bg: #ffcdd2; --fout-tekst: #b71c1c;
     }
-
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 650px;
-      margin: 24px auto;
-      padding: 20px;
-      background: var(--bg-pagina);
-      color: var(--tekst-hoofd);
-      transition: background 0.25s, color 0.25s;
-    }
-    .kaart {
-      background: var(--bg-kaart);
-      padding: 24px;
-      border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-      text-align: center;
-    }
-    .top-balk {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    body { font-family: Arial, sans-serif; max-width: 650px; margin: 24px auto; padding: 20px; background: var(--bg-pagina); color: var(--tekst-hoofd); transition: background 0.25s, color 0.25s; }
+    .kaart { background: var(--bg-kaart); padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; }
+    .top-balk { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
     h1 { font-size: 20px; color: var(--accent); margin: 0; }
     .thema-kiezer { display: flex; gap: 6px; }
-    .thema-knop {
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: bold;
-      border-radius: 6px;
-      border: 1px solid var(--rand);
-      background: var(--box-bg);
-      color: var(--tekst-hoofd);
-      cursor: pointer;
-    }
-    .thema-knop.actief {
-      border: 2px solid var(--accent);
-      background: var(--accent);
-      color: #ffffff;
-    }
+    .thema-knop { padding: 6px 10px; font-size: 12px; font-weight: bold; border-radius: 6px; border: 1px solid var(--rand); background: var(--box-bg); color: var(--tekst-hoofd); cursor: pointer; }
+    .thema-knop.actief { border: 2px solid var(--accent); background: var(--accent); color: #ffffff; }
     .vraag-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 18px 0; }
     .box { background: var(--box-bg); padding: 12px; border-radius: 8px; }
     .label { font-size: 11px; text-transform: uppercase; color: var(--tekst-sub); }
@@ -106,30 +39,17 @@
     #btnStart.luistert { background: #c53929; animation: pulse 1.2s infinite; }
     #btnVolgende { background: var(--accent); color: white; }
     #btnHerhaal { background: var(--knop-sec-bg); color: var(--knop-sec-tekst); }
-    .tijd-instelling {
-      display: inline-flex; align-items: center; gap: 8px;
-      margin: 8px 0 12px 0; padding: 6px 14px; background: var(--box-bg); border-radius: 8px; font-size: 14px;
-    }
-    .tijd-instelling input {
-      width: 55px; padding: 4px; font-size: 15px; text-align: center;
-      border: 1px solid var(--rand); border-radius: 6px; font-weight: bold;
-      background: var(--invoer-bg); color: var(--tekst-hoofd);
-    }
+    .tijd-instelling { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0 12px 0; padding: 6px 14px; background: var(--box-bg); border-radius: 8px; font-size: 14px; }
+    .tijd-instelling input { width: 55px; padding: 4px; font-size: 15px; text-align: center; border: 1px solid var(--rand); border-radius: 6px; font-weight: bold; background: var(--invoer-bg); color: var(--tekst-hoofd); }
     .invoer-rij { display: flex; gap: 8px; margin-top: 15px; justify-content: center; }
-    input[type="text"] {
-      padding: 10px; font-size: 16px; border: 2px solid var(--rand); border-radius: 8px;
-      width: 240px; text-align: center; background: var(--invoer-bg); color: var(--tekst-hoofd);
-    }
+    input[type="text"] { padding: 10px; font-size: 16px; border: 2px solid var(--rand); border-radius: 8px; width: 240px; text-align: center; background: var(--invoer-bg); color: var(--tekst-hoofd); }
     .letters { margin-top: 8px; }
     .letters button { padding: 6px 10px; font-size: 14px; background: var(--box-bg); color: var(--accent); margin: 2px; }
     #feedback { margin-top: 18px; padding: 14px; border-radius: 8px; font-size: 17px; font-weight: bold; display: none; }
     .juist { background: var(--juist-bg); color: var(--juist-tekst); }
     .fout { background: var(--fout-bg); color: var(--fout-tekst); }
     .score { margin-top: 15px; font-size: 14px; color: var(--tekst-sub); }
-    .tijden {
-      text-align: left; background: var(--bg-kaart); padding: 16px 24px;
-      border-radius: 12px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    }
+    .tijden { text-align: left; background: var(--bg-kaart); padding: 16px 24px; border-radius: 12px; margin-top: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
     .tijden label { display: inline-block; width: 48%; margin: 4px 0; font-size: 14px; cursor: pointer; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(197,57,41,0.6); } 70% { box-shadow: 0 0 0 10px rgba(197,57,41,0); } 100% { box-shadow: 0 0 0 0 rgba(197,57,41,0); } }
   </style>
@@ -144,24 +64,20 @@
         <button class="thema-knop" id="btnLicht" onclick="zetThema('licht')">☀️ Licht</button>
       </div>
     </div>
-
     <div class="vraag-grid">
       <div class="box"><div class="label">Werkwoord</div><div class="waarde" id="ww">-</div></div>
       <div class="box"><div class="label">Persoon</div><div class="waarde" id="persoon">-</div></div>
       <div class="box"><div class="label">Tijd / Vorm</div><div class="waarde" id="tijd">-</div></div>
     </div>
-
     <div class="knoppen">
       <button id="btnStart" onclick="toggleSpraak()">🎤 Start handsfree oefenen</button>
       <button id="btnVolgende" onclick="volgendeVraag()">Volgende ➔</button>
       <button id="btnHerhaal" onclick="spreek(huidig.juist)">🔊 Herhaal uitspraak</button>
     </div>
-
     <div class="tijd-instelling">
       <label for="luisterTijd">⏱️ Luistertijd (seconden):</label>
       <input type="number" id="luisterTijd" value="10" min="2" max="60" onchange="slaTijdOp()">
     </div>
-
     <div id="status" style="font-size:13px; color:var(--tekst-sub);">Klik op "Start handsfree oefenen" en geef eenmalig microfoontoestemming.</div>
     <div id="feedback"></div>
     <div class="invoer-rij">
@@ -173,10 +89,8 @@
       <button onclick="voegLetter('í')">í</button><button onclick="voegLetter('ó')">ó</button>
       <button onclick="voegLetter('ú')">ú</button><button onclick="voegLetter('ñ')">ñ</button>
     </div>
-
     <div class="score">Juist: <strong id="scJuist">0</strong> | Fout: <strong id="scFout">0</strong></div>
   </div>
-
   <div class="tijden">
     <strong>Actieve tijden & vormen:</strong><br>
     <label><input type="checkbox" class="tijdCheck" value="presente" checked onchange="volgendeVraag()"> presente</label>
@@ -236,7 +150,6 @@ const db = {
   'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
   'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
 };
-
 const personen = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
 const impPersonen = ['tú', 'usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ustedes'];
 const prons = ['me', 'te', 'se', 'nos', 'os', 'se'];
@@ -244,21 +157,11 @@ const haber = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
 const estar = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
 const irA = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
 const acabar = ['acabo', 'acabas', 'acaba', 'acabamos', 'acabáis', 'acaban'];
-
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-let huidig = { ww:'', tijd:'', persoon:'', juist:'' };
-let vorigePersoon = '';
-let juistScore = 0, foutScore = 0;
-let actiefLuisteren = false;
-let rec = null;
-let stilteTimer = null;
-let herstartTimer = null;
-let opgeslagenTekst = '';
-let huidigeTekst = '';
-let vraagBeantwoord = false;
-let handmatigAanHetTypen = false;
-let spraakOntgrendeld = false;
+let huidig = { ww:'', tijd:'', persoon:'', juist:'' }, vorigePersoon = '', juistScore = 0, foutScore = 0;
+let actiefLuisteren = false, rec = null, stilteTimer = null, herstartTimer = null;
+let opgeslagenTekst = '', huidigeTekst = '', vraagBeantwoord = false, handmatigAanHetTypen = false, spraakOntgrendeld = false;
 
 function zetThema(thema) {
   document.body.className = '';
@@ -269,35 +172,27 @@ function zetThema(thema) {
   document.getElementById('btnLicht').classList.toggle('actief', thema === 'licht');
   localStorage.setItem('spaans_thema', thema);
 }
-
-const bewaardThema = localStorage.getItem('spaans_thema') || 'sepia';
-zetThema(bewaardThema);
+zetThema(localStorage.getItem('spaans_thema') || 'sepia');
 
 function haalLuisterSeconden() {
   const invoer = parseInt(document.getElementById('luisterTijd').value, 10);
   return (!isNaN(invoer) && invoer >= 2) ? invoer : STANDAARD_LUISTER_TIJD;
 }
-
-function slaTijdOp() {
-  localStorage.setItem('spaans_luistertijd', haalLuisterSeconden());
-}
-
+function slaTijdOp() { localStorage.setItem('spaans_luistertijd', haalLuisterSeconden()); }
 const bewaardeTijd = localStorage.getItem('spaans_luistertijd');
 if (bewaardeTijd) document.getElementById('luisterTijd').value = bewaardeTijd;
+
 function norm(s) {
   return s.toLowerCase().trim().replace(/[.!?¡¿,]/g,'').replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 }
 
 function isAntwoordJuist(gezegd, verwacht) {
-  const g = norm(gezegd);
-  const v = norm(verwacht);
+  const g = norm(gezegd), v = norm(verwacht);
   if (!g) return false;
   if (g === v) return true;
-  const woorden = g.split(' ');
-  const verwachtWoorden = v.split(' ');
+  const woorden = g.split(' '), verwachtWoorden = v.split(' ');
   if (woorden.length > verwachtWoorden.length) {
-    const laatsteDeel = woorden.slice(-verwachtWoorden.length).join(' ');
-    if (laatsteDeel === v) return true;
+    if (woorden.slice(-verwachtWoorden.length).join(' ') === v) return true;
     const patroon = new RegExp('(^|\\s)' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$)');
     if (patroon.test(g)) return true;
   }
@@ -308,49 +203,34 @@ function stopMicrofoonVolledig() {
   clearTimeout(stilteTimer);
   clearTimeout(herstartTimer);
   if (rec) {
-    rec.onresult = null;
-    rec.onerror = null;
-    rec.onend = null;
+    rec.onresult = null; rec.onerror = null; rec.onend = null;
     try { rec.abort(); } catch (e) {}
     rec = null;
   }
 }
 
-window.addEventListener('beforeunload', () => {
-  actiefLuisteren = false;
-  stopMicrofoonVolledig();
-});
+window.addEventListener('beforeunload', () => { actiefLuisteren = false; stopMicrofoonVolledig(); });
 
 function ontgrendelAudio() {
   if (spraakOntgrendeld || !('speechSynthesis' in window)) return;
-  try {
-    const stil = new SpeechSynthesisUtterance('');
-    stil.volume = 0;
-    window.speechSynthesis.speak(stil);
-    spraakOntgrendeld = true;
-  } catch (e) {}
+  try { const stil = new SpeechSynthesisUtterance(''); stil.volume = 0; window.speechSynthesis.speak(stil); spraakOntgrendeld = true; } catch (e) {}
 }
 
 function pauzeerTimerVoorTypen() {
   ontgrendelAudio();
   handmatigAanHetTypen = true;
   clearTimeout(stilteTimer);
-  if (!vraagBeantwoord) {
-    document.getElementById('status').innerText = 'Aan het typen... Druk op Enter of Check om na te kijken.';
-  }
+  if (!vraagBeantwoord) document.getElementById('status').innerText = 'Aan het typen... Druk op Enter of Check om na te kijken.';
 }
 
 function volgendeVraag() {
-  clearTimeout(stilteTimer);
-  clearTimeout(herstartTimer);
+  clearTimeout(stilteTimer); clearTimeout(herstartTimer);
   const actieveTijden = Array.from(document.querySelectorAll('.tijdCheck:checked')).map(c => c.value);
   if (!actieveTijden.length) return;
   const wws = Object.keys(db);
   const ww = wws[Math.floor(Math.random() * wws.length)];
   const tijd = actieveTijden[Math.floor(Math.random() * actieveTijden.length)];
-  const d = db[ww];
-  const isWed = ww.endsWith('se');
-  const stamInf = isWed ? ww.slice(0,-2) : ww;
+  const d = db[ww], isWed = ww.endsWith('se'), stamInf = isWed ? ww.slice(0,-2) : ww;
   let pIdx = Math.floor(Math.random() * (tijd === 'imperativo' ? 5 : 6));
   const lijstP = tijd === 'imperativo' ? impPersonen : personen;
   if (lijstP[pIdx] === vorigePersoon) pIdx = (pIdx + 1) % lijstP.length;
@@ -367,10 +247,7 @@ function volgendeVraag() {
   else if (tijd === 'imperativo') juist = d.imper[pIdx];
 
   huidig = { ww, tijd, persoon: lijstP[pIdx], juist };
-  vraagBeantwoord = false;
-  handmatigAanHetTypen = false;
-  opgeslagenTekst = '';
-  huidigeTekst = '';
+  vraagBeantwoord = false; handmatigAanHetTypen = false; opgeslagenTekst = ''; huidigeTekst = '';
 
   document.getElementById('ww').innerText = ww;
   document.getElementById('tijd').innerText = tijd;
@@ -381,59 +258,43 @@ function volgendeVraag() {
 
   if (actiefLuisteren) {
     if (isIOS) {
-      actiefLuisteren = false;
-      stopMicrofoonVolledig();
+      actiefLuisteren = false; stopMicrofoonVolledig();
       const btn = document.getElementById('btnStart');
-      btn.classList.remove('luistert');
-      btn.innerText = '🎤 Tik om in te spreken';
+      btn.classList.remove('luistert'); btn.innerText = '🎤 Tik om in te spreken';
       document.getElementById('status').innerText = 'iPhone: tik op de knop om het volgende woord in te spreken.';
     } else {
       startLuisteren();
     }
   }
 }
-
 function spreek(tekst) {
   if (!('speechSynthesis' in window) || !tekst) return;
   try {
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
+    window.speechSynthesis.cancel(); window.speechSynthesis.resume();
     const u = new SpeechSynthesisUtterance(tekst);
-    u.lang = 'es-ES';
-    u.rate = 0.9;
-    u.volume = 1;
+    u.lang = 'es-ES'; u.rate = 0.9; u.volume = 1;
     const stemmen = window.speechSynthesis.getVoices();
     const spaanseStem = stemmen.find(s => s.lang === 'es-ES') || stemmen.find(s => s.lang.startsWith('es'));
     if (spaanseStem) u.voice = spaanseStem;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
-
-if ('speechSynthesis' in window) {
-  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-}
+if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
 function controleer(antw) {
   ontgrendelAudio();
   if (!antw.trim() || vraagBeantwoord) return;
-  vraagBeantwoord = true;
-  handmatigAanHetTypen = false;
-  stopMicrofoonVolledig();
+  vraagBeantwoord = true; handmatigAanHetTypen = false; stopMicrofoonVolledig();
 
   const fb = document.getElementById('feedback');
   fb.style.display = 'block';
   if (isAntwoordJuist(antw, huidig.juist)) {
-    juistScore++;
-    fb.className = 'juist';
-    fb.innerText = 'Juist! (' + huidig.juist + ')';
+    juistScore++; fb.className = 'juist'; fb.innerText = 'Juist! (' + huidig.juist + ')';
   } else {
-    foutScore++;
-    fb.className = 'fout';
-    fb.innerText = 'Fout — juiste vorm: ' + huidig.juist + ' (jij gaf: ' + antw + ')';
+    foutScore++; fb.className = 'fout'; fb.innerText = 'Fout — juiste vorm: ' + huidig.juist + ' (jij gaf: ' + antw + ')';
   }
   document.getElementById('scJuist').innerText = juistScore;
   document.getElementById('scFout').innerText = foutScore;
-
   setTimeout(() => spreek(huidig.juist), 150);
   setTimeout(volgendeVraag, 3500);
 }
@@ -441,23 +302,19 @@ function controleer(antw) {
 function voegLetter(l) {
   pauzeerTimerVoorTypen();
   const v = document.getElementById('typVak');
-  v.value += l;
-  v.focus();
+  v.value += l; v.focus();
 }
 
 function toggleSpraak() {
   ontgrendelAudio();
   actiefLuisteren = !actiefLuisteren;
-  const btn = document.getElementById('btnStart');
-  const seconden = haalLuisterSeconden();
+  const btn = document.getElementById('btnStart'), seconden = haalLuisterSeconden();
   if (actiefLuisteren) {
-    handmatigAanHetTypen = false;
-    btn.classList.add('luistert');
+    handmatigAanHetTypen = false; btn.classList.add('luistert');
     btn.innerText = isIOS ? '🔴 Spreek nu in... (tik om te stoppen)' : '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
     startLuisteren();
   } else {
-    stopMicrofoonVolledig();
-    btn.classList.remove('luistert');
+    stopMicrofoonVolledig(); btn.classList.remove('luistert');
     btn.innerText = isIOS ? '🎤 Tik om in te spreken' : '🎤 Start handsfree oefenen';
     document.getElementById('status').innerText = 'Microfoon gestopt.';
   }
@@ -470,12 +327,8 @@ function resetStilteTimer() {
   stilteTimer = setTimeout(() => {
     if (!actiefLuisteren || vraagBeantwoord || handmatigAanHetTypen) return;
     const totaal = (opgeslagenTekst + ' ' + huidigeTekst).trim();
-    if (totaal !== '') {
-      controleer(totaal);
-    } else {
-      document.getElementById('status').innerText = 'Niets gehoord (' + seconden + ' sec). Spreek gerust in...';
-      resetStilteTimer();
-    }
+    if (totaal !== '') controleer(totaal);
+    else { document.getElementById('status').innerText = 'Niets gehoord (' + seconden + ' sec). Spreek gerust in...'; resetStilteTimer(); }
   }, seconden * 1000);
 }
 
@@ -486,16 +339,12 @@ function startLuisteren() {
   stopMicrofoonVolledig();
 
   const seconden = haalLuisterSeconden();
-  const reedsGehoord = (opgeslagenTekst + ' ' + huidigeTekst).trim();
-  if (reedsGehoord === '') {
+  if ((opgeslagenTekst + ' ' + huidigeTekst).trim() === '') {
     document.getElementById('status').innerText = 'Spreek antwoord in (wacht ' + seconden + ' sec na stilte)...';
   }
 
   rec = new SR();
-  rec.lang = 'es-ES';
-  rec.continuous = !isIOS;
-  rec.interimResults = true;
-
+  rec.lang = 'es-ES'; rec.continuous = !isIOS; rec.interimResults = true;
   resetStilteTimer();
 
   rec.onresult = (e) => {
@@ -503,11 +352,8 @@ function startLuisteren() {
     let voorlopig = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const stukje = e.results[i][0].transcript;
-      if (e.results[i].isFinal) {
-        opgeslagenTekst = (opgeslagenTekst + ' ' + stukje).trim();
-      } else {
-        voorlopig += stukje;
-      }
+      if (e.results[i].isFinal) opgeslagenTekst = (opgeslagenTekst + ' ' + stukje).trim();
+      else voorlopig += stukje;
     }
     huidigeTekst = voorlopig.trim();
     const totaal = (opgeslagenTekst + ' ' + huidigeTekst).trim();
@@ -517,31 +363,20 @@ function startLuisteren() {
   };
 
   rec.onerror = (e) => {
-    if (e.error !== 'no-speech' && e.error !== 'aborted') {
-      document.getElementById('status').innerText = 'Microfoonmelding: ' + e.error;
-    }
+    if (e.error !== 'no-speech' && e.error !== 'aborted') document.getElementById('status').innerText = 'Microfoonmelding: ' + e.error;
   };
 
   rec.onend = () => {
     if (!actiefLuisteren) return;
-    if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) {
-      opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
-      huidigeTekst = '';
-    }
+    if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) { opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim(); huidigeTekst = ''; }
     if (!vraagBeantwoord && !isIOS) {
-      herstartTimer = setTimeout(() => {
-        if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
-      }, 200);
+      herstartTimer = setTimeout(() => { if (actiefLuisteren && !vraagBeantwoord) startLuisteren(); }, 200);
     } else if (isIOS && !vraagBeantwoord) {
       const totaal = opgeslagenTekst.trim();
-      if (totaal !== '') {
-        controleer(totaal);
-      } else {
-        actiefLuisteren = false;
-        stopMicrofoonVolledig();
-        const btn = document.getElementById('btnStart');
-        btn.classList.remove('luistert');
-        btn.innerText = '🎤 Tik om in te spreken';
+      if (totaal !== '') controleer(totaal);
+      else {
+        actiefLuisteren = false; stopMicrofoonVolledig();
+        const btn = document.getElementById('btnStart'); btn.classList.remove('luistert'); btn.innerText = '🎤 Tik om in te spreken';
         document.getElementById('status').innerText = 'Niets gehoord. Tik opnieuw op de knop om te spreken.';
       }
     }
