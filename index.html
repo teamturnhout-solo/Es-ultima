@@ -43,8 +43,8 @@
     <h1>🇪🇸 Spaanse Werkwoorden Trainer</h1>
     <div class="vraag-grid">
       <div class="box"><div class="label">Werkwoord</div><div class="waarde" id="ww">-</div></div>
-      <div class="box"><div class="label">Tijd / Vorm</div><div class="waarde" id="tijd">-</div></div>
       <div class="box"><div class="label">Persoon</div><div class="waarde" id="persoon">-</div></div>
+      <div class="box"><div class="label">Tijd / Vorm</div><div class="waarde" id="tijd">-</div></div>
     </div>
 
     <div class="knoppen">
@@ -91,7 +91,7 @@ const db = {
   'ponerse': { p:['me pongo','te pones','se pone','nos ponemos','os ponéis','se ponen'], g:'poniéndome|poniéndote|poniéndose|poniéndonos|poniéndoos|poniéndose', pp:'puesto', ind:['me puse','te pusiste','se puso','nos pusimos','os pusisteis','se pusieron'], imp:['me ponía','te ponías','se ponía','nos poníamos','os poníais','se ponían'], imper:['ponte','póngase','pongámonos','poneos','pónganse'] },
   'relajarse': { p:['me relajo','te relajas','se relaja','nos relajamos','os relajáis','se relajan'], g:'relajándome|relajándote|relajándose|relajándonos|relajándoos|relajándose', pp:'relajado', ind:['me relajé','te relajaste','se relajó','nos relajamos','os relajasteis','se relajaron'], imp:['me relajaba','te relajabas','se relajaba','nos relajábamos','os relajabais','se relajaban'], imper:['relájate','relájese','relajémonos','relajaos','relájense'] },
   'dividir': { p:['divido','divides','divide','dividimos','dividís','dividen'], g:'dividiendo', pp:'dividido', ind:['dividí','dividiste','dividió','dividimos','dividisteis','dividieron'], imp:['dividía','dividías','dividía','dividíamos','dividíais','dividían'], imper:['divide','divida','dividamos','dividid','dividan'] },
-  'sentirse': { p:['me siento','te sientes','se siente','nos sentimos','os sentís','se sienten'], g:'sintiéndome|sintiéndote|sintiéndose|sintiéndonos|sintiéndoos|sintiéndose', pp:'sentido', ind:['me sentí','te sentiste','se sintió','nos sentimos','os sentisteis','se sintieron'], imp:['me sentía','te sentías','se sentía','nos sentíamos','os sentíais','se sentían'], imper:['siéntete','siéntase','sintámonos','sentíos','siéntanse'] },
+  'sentirse': { p:['me siento','te sientes','se siente','nos sentimos','os sentís','se sienten'], g:'sintiéndome|sintiéndote|sintiéndose|sintiéndonos|sintiéndoos|sintiéndose', pp:'sentido', ind:['me sentí','te sentiste','se sintió','nos sentimos','os sentisteis','se sienten'], imp:['me sentía','te sentías','se sentía','nos sentíamos','os sentíais','se sentían'], imper:['siéntete','siéntase','sintámonos','sentíos','siéntanse'] },
   'morirse': { p:['me muero','te mueres','se muere','nos morimos','os morís','se mueren'], g:'muriéndome|muriéndote|muriéndose|muriéndonos|muriéndoos|muriéndose', pp:'muerto', ind:['me morí','te moriste','se murió','nos morimos','os moristeis','se murieron'], imp:['me moría','te morías','se moría','nos moríamos','os moríais','se morían'], imper:['muérete','muérase','murámonos','moríos','muéranse'] },
   'preferir': { p:['prefiero','prefieres','prefiere','preferimos','preferís','prefieren'], g:'prefiriendo', pp:'preferido', ind:['preferí','preferiste','prefirió','preferimos','preferisteis','prefirieron'], imp:['prefería','preferías','prefería','preferíamos','preferíais','preferían'], imper:['prefiere','prefiera','prefiramos','preferid','prefieran'] },
   'sentarse': { p:['me siento','te sientas','se sienta','nos sentamos','os sentáis','se sientan'], g:'sentándome|sentándote|sentándose|sentándonos|sentándoos|sentándose', pp:'sentado', ind:['me senté','te sentaste','se sentó','nos sentamos','os sentasteis','se sentaron'], imp:['me sentaba','te sentabas','se sentaba','nos sentábamos','os sentabais','se sentaban'], imper:['siéntate','siéntese','sentémonos','sentaos','siéntense'] },
@@ -231,7 +231,7 @@ function controleer(antw) {
   document.getElementById('scJuist').innerText = juistScore;
   document.getElementById('scFout').innerText = foutScore;
   spreek(huidig.juist);
-  setTimeout(volgendeVraag, 2500);
+  setTimeout(volgendeVraag, 3500);
 }
 
 function voegLetter(l) {
