@@ -190,7 +190,6 @@
   </div>
 <script>
 const STANDAARD_LUISTER_TIJD = 10;
-
 const db = {
   'cansarse': { p:['me canso','te cansas','se cansa','nos cansamos','os cansáis','se cansan'], g:'cansándome|cansándote|cansándose|cansándonos|cansándoos|cansándose', pp:'cansado', ind:['me cansé','te cansaste','se cansó','nos cansamos','os cansasteis','se cansaron'], imp:['me cansaba','te cansabas','se cansaba','nos cansábamos','os cansabais','se cansaban'], imper:['cánsate','cánsese','cansémonos','cansaos','cánsense'] },
   'ponerse': { p:['me pongo','te pones','se pone','nos ponemos','os ponéis','se ponen'], g:'poniéndome|poniéndote|poniéndose|poniéndonos|poniéndoos|poniéndose', pp:'puesto', ind:['me puse','te pusiste','se puso','nos pusimos','os pusisteis','se pusieron'], imp:['me ponía','te ponías','se ponía','nos poníamos','os poníais','se ponían'], imper:['ponte','póngase','pongámonos','poneos','pónganse'] },
@@ -213,7 +212,6 @@ const db = {
   'dormir': { p:['duermo','duermes','duerme','dormimos','dormís','duermen'], g:'durmiendo', pp:'dormido', ind:['dormí','dormiste','durmió','dormimos','dormisteis','durmieron'], imp:['dormía','dormías','dormía','dormíamos','dormíais','dormían'], imper:['duerme','duerma','durmamos','dormid','duerman'] },
   'enviar': { p:['envío','envías','envía','enviamos','enviáis','envían'], g:'enviando', pp:'enviado', ind:['envié','enviaste','envió','enviamos','enviasteis','enviaron'], imp:['enviaba','enviabas','enviaba','enviábamos','enviabais','enviaban'], imper:['envía','envíe','enviemos','enviad','envíen'] },
   'escribir': { p:['escribo','escribes','escribe','escribimos','escribís','escriben'], g:'escribiendo', pp:'escrito', ind:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'], imp:['escribía','escribías','escribía','escribíamos','escribíais','escribían'], imper:['escribe','escriba','escribamos','escribid','escriban'] },
-
   'estar': { p:['estoy','estás','está','estamos','estáis','están'], g:'estando', pp:'estado', ind:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'], imp:['estaba','estabas','estaba','estábamos','estabais','estaban'], imper:['está','esté','estemos','estad','estén'] },
   'haber': { p:['he','has','ha','hemos','habéis','han'], g:'habiendo', pp:'habido', ind:['hube','hubiste','hubo','hubimos','hubisteis','hubieron'], imp:['había','habías','había','habíamos','habíais','habían'], imper:['he','haya','hayamos','habed','hayan'] },
   'hacer': { p:['hago','haces','hace','hacemos','hacéis','hacen'], g:'haciendo', pp:'hecho', ind:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'], imp:['hacía','hacías','hacía','hacíamos','hacíais','hacíais'], imper:['haz','haga','hagamos','haced','hagan'] },
@@ -238,7 +236,6 @@ const db = {
   'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
   'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
 };
-
 const personen = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
 const impPersonen = ['tú', 'usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ustedes'];
 const prons = ['me', 'te', 'se', 'nos', 'os', 'se'];
@@ -246,6 +243,8 @@ const haber = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
 const estar = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
 const irA = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
 const acabar = ['acabo', 'acabas', 'acaba', 'acabamos', 'acabáis', 'acaban'];
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 let huidig = { ww:'', tijd:'', persoon:'', juist:'' };
 let vorigePersoon = '';
@@ -350,7 +349,17 @@ function volgendeVraag() {
   document.getElementById('typVak').blur();
   document.getElementById('feedback').style.display = 'none';
 
-  if (actiefLuisteren) startLuisteren();
+  if (actiefLuisteren) {
+    if (isIOS) {
+      actiefLuisteren = false;
+      const btn = document.getElementById('btnStart');
+      btn.classList.remove('luistert');
+      btn.innerText = '🎤 Tik om in te spreken';
+      document.getElementById('status').innerText = 'iPhone: tik op de knop om het volgende woord in te spreken.';
+    } else {
+      startLuisteren();
+    }
+  }
 }
 
 function spreek(tekst) {
@@ -397,12 +406,12 @@ function toggleSpraak() {
   if (actiefLuisteren) {
     handmatigAanHetTypen = false;
     btn.classList.add('luistert');
-    btn.innerText = '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
+    btn.innerText = isIOS ? '🔴 Spreek nu in... (tik om te stoppen)' : '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
     startLuisteren();
   } else {
     clearTimeout(stilteTimer);
     btn.classList.remove('luistert');
-    btn.innerText = '🎤 Start handsfree oefenen';
+    btn.innerText = isIOS ? '🎤 Tik om in te spreken' : '🎤 Start handsfree oefenen';
     document.getElementById('status').innerText = 'Gepauzeerd.';
     if (rec) try { rec.stop(); } catch(e){}
   }
@@ -426,7 +435,7 @@ function resetStilteTimer() {
 
 function startLuisteren() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Gebruik Google Chrome.'); return; }
+  if (!SR) { alert('Spraakherkenning wordt niet ondersteund in deze browser.'); return; }
   if (rec) {
     rec.onend = null;
     try { rec.abort(); } catch(e){}
@@ -440,7 +449,7 @@ function startLuisteren() {
 
   rec = new SR();
   rec.lang = 'es-ES';
-  rec.continuous = true;
+  rec.continuous = !isIOS;
   rec.interimResults = true;
 
   resetStilteTimer();
@@ -463,15 +472,32 @@ function startLuisteren() {
     resetStilteTimer();
   };
 
+  rec.onerror = (e) => {
+    if (e.error !== 'no-speech' && e.error !== 'aborted') {
+      document.getElementById('status').innerText = 'Microfoonmelding: ' + e.error;
+    }
+  };
+
   rec.onend = () => {
     if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) {
       opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
       huidigeTekst = '';
     }
-    if (actiefLuisteren && !vraagBeantwoord) {
+    if (actiefLuisteren && !vraagBeantwoord && !isIOS) {
       setTimeout(() => {
         if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
       }, 200);
+    } else if (isIOS && actiefLuisteren && !vraagBeantwoord) {
+      const totaal = opgeslagenTekst.trim();
+      if (totaal !== '') {
+        controleer(totaal);
+      } else {
+        actiefLuisteren = false;
+        const btn = document.getElementById('btnStart');
+        btn.classList.remove('luistert');
+        btn.innerText = '🎤 Tik om in te spreken';
+        document.getElementById('status').innerText = 'Niets gehoord. Tik opnieuw op de knop om te spreken.';
+      }
     }
   };
 
@@ -482,4 +508,3 @@ volgendeVraag();
 </script>
 </body>
 </html>
-
