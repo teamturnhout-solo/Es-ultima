@@ -256,6 +256,7 @@ let opgeslagenTekst = '';
 let huidigeTekst = '';
 let vraagBeantwoord = false;
 let handmatigAanHetTypen = false;
+let spraakOntgrendeld = false;
 
 function zetThema(thema) {
   document.body.className = '';
@@ -303,7 +304,18 @@ function isAntwoordJuist(gezegd, verwacht) {
   return false;
 }
 
+function ontgrendelAudio() {
+  if (spraakOntgrendeld || !('speechSynthesis' in window)) return;
+  try {
+    const stil = new SpeechSynthesisUtterance('');
+    stil.volume = 0;
+    window.speechSynthesis.speak(stil);
+    spraakOntgrendeld = true;
+  } catch (e) {}
+}
+
 function pauzeerTimerVoorTypen() {
+  ontgrendelAudio();
   handmatigAanHetTypen = true;
   clearTimeout(stilteTimer);
   if (!vraagBeantwoord) {
@@ -363,17 +375,41 @@ function volgendeVraag() {
 }
 
 function spreek(tekst) {
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(tekst);
-  u.lang = 'es-ES'; u.rate = 0.9;
-  window.speechSynthesis.speak(u);
+  if (!('speechSynthesis' in window) || !tekst) return;
+  try {
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.resume();
+
+    const u = new SpeechSynthesisUtterance(tekst);
+    u.lang = 'es-ES';
+    u.rate = 0.9;
+    u.volume = 1;
+
+    const stemmen = window.speechSynthesis.getVoices();
+    const spaanseStem = stemmen.find(s => s.lang === 'es-ES') || stemmen.find(s => s.lang.startsWith('es'));
+    if (spaanseStem) u.voice = spaanseStem;
+
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    window.speechSynthesis.getVoices();
+  };
 }
 
 function controleer(antw) {
+  ontgrendelAudio();
   if (!antw.trim() || vraagBeantwoord) return;
   vraagBeantwoord = true;
   handmatigAanHetTypen = false;
   clearTimeout(stilteTimer);
+
+  if (rec) {
+    rec.onend = null;
+    try { rec.stop(); } catch (e) {}
+  }
 
   const fb = document.getElementById('feedback');
   fb.style.display = 'block';
@@ -388,7 +424,8 @@ function controleer(antw) {
   }
   document.getElementById('scJuist').innerText = juistScore;
   document.getElementById('scFout').innerText = foutScore;
-  spreek(huidig.juist);
+
+  setTimeout(() => spreek(huidig.juist), 150);
   setTimeout(volgendeVraag, 3500);
 }
 
@@ -400,6 +437,7 @@ function voegLetter(l) {
 }
 
 function toggleSpraak() {
+  ontgrendelAudio();
   actiefLuisteren = !actiefLuisteren;
   const btn = document.getElementById('btnStart');
   const seconden = haalLuisterSeconden();
@@ -478,33 +516,29 @@ function startLuisteren() {
     }
   };
 
-  rec.onend = () => {
-    if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) {
-      opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
-      huidigeTekst = '';
-    }
-    if (actiefLuisteren && !vraagBeantwoord && !isIOS) {
-      setTimeout(() => {
-        if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
-      }, 200);
-    } else if (isIOS && actiefLuisteren && !vraagBeantwoord) {
-      const totaal = opgeslagenTekst.trim();
-      if (totaal !== '') {
-        controleer(totaal);
-      } else {
-        actiefLuisteren = false;
-        const btn = document.getElementById('btnStart');
-        btn.classList.remove('luistert');
-        btn.innerText = '🎤 Tik om in te spreken';
-        document.getElementById('status').innerText = 'Niets gehoord. Tik opnieuw op de knop om te spreken.';
-      }
-    }
-  };
-
-  try { rec.start(); } catch(e){}
+rec.onend = () => {
+if (huidigeTekst !== '' && !vraagBeantwoord && !handmatigAanHetTypen) {
+opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
+huidigeTekst = '';
 }
-
+if (actiefLuisteren && !vraagBeantwoord && !isIOS) {
+setTimeout(() => {
+if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
+}, 200);
+} else if (isIOS && actiefLuisteren && !vraagBeantwoord) {
+const totaal = opgeslagenTekst.trim();
+if (totaal !== '') {
+controleer(totaal);
+} else {
+actiefLuisteren = false;
+const btn = document.getElementById('btnStart');
+btn.classList.remove('luistert');
+btn.innerText = '🎤 Tik om in te spreken';
+document.getElementById('status').innerText = 'Niets gehoord. Tik opnieuw op de knop om te spreken.';
+}
+}
+};
+try { rec.start(); } catch(e){}
+}
 volgendeVraag();
-</script>
-</body>
-</html>
+
