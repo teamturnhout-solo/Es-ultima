@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-title" content="Spaans">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232e6b5e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='bold' font-size='76' fill='%23fbf7f0'%3EES%3C/text%3E%3C/svg%3E">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%232e6b5e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='bold' font-size='76' fill='%23fbf7f0'%3EES%3C/text%3E%3C/svg%3E">
+  <link id="appleIcon" rel="apple-touch-icon" href="">
+  <link id="favIcon" rel="icon" type="image/png" href="">
   <title>Spaans</title>
   <style>
     :root {
@@ -202,6 +202,23 @@ const db = {
   'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
   'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
 };
+(function maakSpaanseVlagIcoon() {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 180; c.height = 180;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#AA151B'; ctx.fillRect(0, 0, 180, 45);
+    ctx.fillStyle = '#F1BF00'; ctx.fillRect(0, 45, 180, 90);
+    ctx.fillStyle = '#AA151B'; ctx.fillRect(0, 135, 180, 45);
+    ctx.fillStyle = '#AA151B'; ctx.font = 'bold 54px Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('ES', 90, 94);
+    const pngUrl = c.toDataURL('image/png');
+    document.getElementById('appleIcon').href = pngUrl;
+    document.getElementById('favIcon').href = pngUrl;
+  } catch (e) {}
+})();
+
 const eigenOpgeslagen = JSON.parse(localStorage.getItem('spaans_eigen_ww') || '{}');
 Object.assign(db, eigenOpgeslagen);
 
