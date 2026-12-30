@@ -167,7 +167,23 @@ const bewaardeTijd = localStorage.getItem('spaans_luistertijd');
 if (bewaardeTijd) document.getElementById('luisterTijd').value = bewaardeTijd;
 
 function norm(s) {
-  return s.toLowerCase().trim().replace(/[.!?¡¿]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return s.toLowerCase().trim().replace(/[.!?¡¿,]/g,'').replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function isAntwoordJuist(gezegd, verwacht) {
+  const g = norm(gezegd);
+  const v = norm(verwacht);
+  if (!g) return false;
+  if (g === v) return true;
+  const woorden = g.split(' ');
+  const verwachtWoorden = v.split(' ');
+  if (woorden.length > verwachtWoorden.length) {
+    const laatsteDeel = woorden.slice(-verwachtWoorden.length).join(' ');
+    if (laatsteDeel === v) return true;
+    const patroon = new RegExp('(^|\\s)' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\s|$)');
+    if (patroon.test(g)) return true;
+  }
+  return false;
 }
 
 function pauzeerTimerVoorTypen() {
@@ -234,7 +250,7 @@ function controleer(antw) {
 
   const fb = document.getElementById('feedback');
   fb.style.display = 'block';
-  if (norm(antw) === norm(huidig.juist)) {
+  if (isAntwoordJuist(antw, huidig.juist)) {
     juistScore++;
     fb.className = 'juist';
     fb.innerText = 'Juist! (' + huidig.juist + ')';
