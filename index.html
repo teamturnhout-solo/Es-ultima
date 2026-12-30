@@ -86,7 +86,6 @@
   </div>
 <script>
 const STANDAARD_LUISTER_TIJD = 10;
-
 const db = {
   'cansarse': { p:['me canso','te cansas','se cansa','nos cansamos','os cansáis','se cansan'], g:'cansándome|cansándote|cansándose|cansándonos|cansándoos|cansándose', pp:'cansado', ind:['me cansé','te cansaste','se cansó','nos cansamos','os cansasteis','se cansaron'], imp:['me cansaba','te cansabas','se cansaba','nos cansábamos','os cansabais','se cansaban'], imper:['cánsate','cánsese','cansémonos','cansaos','cánsense'] },
   'ponerse': { p:['me pongo','te pones','se pone','nos ponemos','os ponéis','se ponen'], g:'poniéndome|poniéndote|poniéndose|poniéndonos|poniéndoos|poniéndose', pp:'puesto', ind:['me puse','te pusiste','se puso','nos pusimos','os pusisteis','se pusieron'], imp:['me ponía','te ponías','se ponía','nos poníamos','os poníais','se ponían'], imper:['ponte','póngase','pongámonos','poneos','pónganse'] },
@@ -109,7 +108,6 @@ const db = {
   'dormir': { p:['duermo','duermes','duerme','dormimos','dormís','duermen'], g:'durmiendo', pp:'dormido', ind:['dormí','dormiste','durmió','dormimos','dormisteis','durmieron'], imp:['dormía','dormías','dormía','dormíamos','dormíais','dormían'], imper:['duerme','duerma','durmamos','dormid','duerman'] },
   'enviar': { p:['envío','envías','envía','enviamos','enviáis','envían'], g:'enviando', pp:'enviado', ind:['envié','enviaste','envió','enviamos','enviasteis','enviaron'], imp:['enviaba','enviabas','enviaba','enviábamos','enviabais','enviaban'], imper:['envía','envíe','enviemos','enviad','envíen'] },
   'escribir': { p:['escribo','escribes','escribe','escribimos','escribís','escriben'], g:'escribiendo', pp:'escrito', ind:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'], imp:['escribía','escribías','escribía','escribíamos','escribíais','escribían'], imper:['escribe','escriba','escribamos','escribid','escriban'] },
-
   'estar': { p:['estoy','estás','está','estamos','estáis','están'], g:'estando', pp:'estado', ind:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'], imp:['estaba','estabas','estaba','estábamos','estabais','estaban'], imper:['está','esté','estemos','estad','estén'] },
   'haber': { p:['he','has','ha','hemos','habéis','han'], g:'habiendo', pp:'habido', ind:['hube','hubiste','hubo','hubimos','hubisteis','hubieron'], imp:['había','habías','había','habíamos','habíais','habían'], imper:['he','haya','hayamos','habed','hayan'] },
   'hacer': { p:['hago','haces','hace','hacemos','hacéis','hacen'], g:'haciendo', pp:'hecho', ind:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'], imp:['hacía','hacías','hacía','hacíamos','hacíais','hacíais'], imper:['haz','haga','hagamos','haced','hagan'] },
@@ -134,7 +132,6 @@ const db = {
   'ver': { p:['veo','ves','ve','vemos','veis','ven'], g:'viendo', pp:'visto', ind:['vi','viste','vio','vimos','visteis','vieron'], imp:['veía','veías','veía','veíamos','veíais','veían'], imper:['ve','vea','veamos','ved','vean'] },
   'volver': { p:['vuelvo','vuelves','vuelve','volvemos','volvéis','vuelven'], g:'volviendo', pp:'vuelto', ind:['volví','volviste','volvió','volvimos','volvisteis','volvieron'], imp:['volvía','volvías','volvía','volvíais','volvíais','volvían'], imper:['vuelve','vuelva','volvamos','volved','vuelvan'] }
 };
-
 const personen = ['yo', 'tú', 'él / ella / usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ellos / ellas / ustedes'];
 const impPersonen = ['tú', 'usted', 'nosotros / nosotras', 'vosotros / vosotras', 'ustedes'];
 const prons = ['me', 'te', 'se', 'nos', 'os', 'se'];
@@ -309,10 +306,16 @@ function resetStilteTimer() {
 function startLuisteren() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { alert('Gebruik Google Chrome.'); return; }
-  if (rec) try { rec.abort(); } catch(e){}
+  if (rec) {
+    rec.onend = null;
+    try { rec.abort(); } catch(e){}
+  }
 
   const seconden = haalLuisterSeconden();
-  document.getElementById('status').innerText = 'Spreek antwoord in (wacht ' + seconden + ' sec na stilte)...';
+  const reedsGehoord = (opgeslagenTekst + ' ' + huidigeTekst).trim();
+  if (reedsGehoord === '') {
+    document.getElementById('status').innerText = 'Spreek antwoord in (wacht ' + seconden + ' sec na stilte)...';
+  }
 
   rec = new SR();
   rec.lang = 'es-ES';
@@ -323,11 +326,16 @@ function startLuisteren() {
 
   rec.onresult = (e) => {
     if (vraagBeantwoord || handmatigAanHetTypen) return;
-    let tussenstand = '';
-    for (let i = 0; i < e.results.length; i++) {
-      tussenstand += e.results[i][0].transcript;
+    let voorlopig = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const stukje = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        opgeslagenTekst = (opgeslagenTekst + ' ' + stukje).trim();
+      } else {
+        voorlopig += stukje;
+      }
     }
-    huidigeTekst = tussenstand.trim();
+    huidigeTekst = voorlopig.trim();
     const totaal = (opgeslagenTekst + ' ' + huidigeTekst).trim();
     document.getElementById('typVak').value = totaal;
     document.getElementById('status').innerText = 'Gehoord: "' + totaal + '" (controleert over ' + haalLuisterSeconden() + ' sec)...';
@@ -341,8 +349,8 @@ function startLuisteren() {
     }
     if (actiefLuisteren && !vraagBeantwoord) {
       setTimeout(() => {
-        try { rec.start(); } catch(e){}
-      }, 250);
+        if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
+      }, 200);
     }
   };
 
@@ -353,4 +361,3 @@ volgendeVraag();
 </script>
 </body>
 </html>
-
