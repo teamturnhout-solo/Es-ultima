@@ -99,9 +99,9 @@
     <label><input type="checkbox" class="tijdCheck" value="estar + gerundio" checked onchange="volgendeVraag()"> estar + gerundio</label>
     <label><input type="checkbox" class="tijdCheck" value="ir a + infinitief" checked onchange="volgendeVraag()"> ir a + infinitief</label>
     <label><input type="checkbox" class="tijdCheck" value="acabar de + infinitief" checked onchange="volgendeVraag()"> acabar de + infinitief</label>
-    <label><input type="checkbox" class="tijdCheck" value="pretérito indefinido" onchange="volgendeVraag()"> pretérito indefinido</label>
-    <label><input type="checkbox" class="tijdCheck" value="pretérito imperfecto" onchange="volgendeVraag()"> pretérito imperfecto</label>
-    <label><input type="checkbox" class="tijdCheck" value="imperativo" onchange="volgendeVraag()"> imperativo</label>
+    <label><input type="checkbox" class="tijdCheck" value="pretérito indefinido" checked onchange="volgendeVraag()"> pretérito indefinido</label>
+    <label><input type="checkbox" class="tijdCheck" value="pretérito imperfecto" checked onchange="volgendeVraag()"> pretérito imperfecto</label>
+    <label><input type="checkbox" class="tijdCheck" value="imperativo" checked onchange="volgendeVraag()"> imperativo</label>
   </div>
 <script>
 const STANDAARD_LUISTER_TIJD = 10;
@@ -128,6 +128,7 @@ const db = {
   'enviar': { p:['envío','envías','envía','enviamos','enviáis','envían'], g:'enviando', pp:'enviado', ind:['envié','enviaste','envió','enviamos','enviasteis','enviaron'], imp:['enviaba','enviabas','enviaba','enviábamos','enviabais','enviaban'], imper:['envía','envíe','enviemos','enviad','envíen'] },
   'escribir': { p:['escribo','escribes','escribe','escribimos','escribís','escriben'], g:'escribiendo', pp:'escrito', ind:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'], imp:['escribía','escribías','escribía','escribíamos','escribíais','escribían'], imper:['escribe','escriba','escribamos','escribid','escriban'] },
   'estar': { p:['estoy','estás','está','estamos','estáis','están'], g:'estando', pp:'estado', ind:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'], imp:['estaba','estabas','estaba','estábamos','estabais','estaban'], imper:['está','esté','estemos','estad','estén'] },
+};
   'haber': { p:['he','has','ha','hemos','habéis','han'], g:'habiendo', pp:'habido', ind:['hube','hubiste','hubo','hubimos','hubisteis','hubieron'], imp:['había','habías','había','habíamos','habíais','habían'], imper:['he','haya','hayamos','habed','hayan'] },
   'hacer': { p:['hago','haces','hace','hacemos','hacéis','hacen'], g:'haciendo', pp:'hecho', ind:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'], imp:['hacía','hacías','hacía','hacíamos','hacíais','hacíais'], imper:['haz','haga','hagamos','haced','hagan'] },
   'incluir': { p:['incluyo','incluyes','incluye','incluimos','incluís','incluyen'], g:'incluyendo', pp:'incluido', ind:['incluí','incluiste','incluyó','incluimos','incluisteis','incluyeron'], imp:['incluía','incluías','incluía','incluíamos','incluíais','incluían'], imper:['incluye','incluya','incluyamos','incluid','incluyan'] },
@@ -257,18 +258,7 @@ function volgendeVraag() {
   document.getElementById('typVak').blur();
   document.getElementById('feedback').style.display = 'none';
 
-  if (actiefLuisteren) {
-    if (isIOS) {
-      actiefLuisteren = false;
-      stopMicrofoonVolledig();
-      const btn = document.getElementById('btnStart');
-      btn.classList.remove('luistert');
-      btn.innerText = '🎤 Tik voor volgend woord';
-      document.getElementById('status').innerText = 'Tik 1x op de groene knop om in te spreken.';
-    } else {
-      startLuisteren();
-    }
-  }
+  if (actiefLuisteren) startLuisteren();
 }
 function spreek(tekst) {
   if (!('speechSynthesis' in window) || !tekst) return;
@@ -314,11 +304,11 @@ function toggleSpraak() {
   const btn = document.getElementById('btnStart'), seconden = haalLuisterSeconden();
   if (actiefLuisteren) {
     handmatigAanHetTypen = false; btn.classList.add('luistert');
-    btn.innerText = isIOS ? '🔴 Spreek nu in... (tik om te stoppen)' : '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
+    btn.innerText = '🔴 Luistert automatisch (' + seconden + 's)... (klik om te stoppen)';
     startLuisteren();
   } else {
     stopMicrofoonVolledig(); btn.classList.remove('luistert');
-    btn.innerText = isIOS ? '🎤 Tik voor volgend woord' : '🎤 Start handsfree oefenen';
+    btn.innerText = '🎤 Start handsfree oefenen';
     document.getElementById('status').innerText = 'Microfoon gestopt.';
   }
 }
@@ -343,14 +333,14 @@ function startLuisteren() {
 
   const seconden = haalLuisterSeconden();
   if ((opgeslagenTekst + ' ' + huidigeTekst).trim() === '') {
-    document.getElementById('status').innerText = isIOS ? '🔴 Spreek antwoord nu in...' : 'Spreek antwoord in (wacht ' + seconden + ' sec na stilte)...';
+    document.getElementById('status').innerText = 'Spreek antwoord in (wacht ' + seconden + ' sec na stilte)...';
   }
 
   rec = new SR();
   rec.lang = 'es-ES';
   rec.continuous = !isIOS;
   rec.interimResults = true;
-  if (!isIOS) resetStilteTimer();
+  resetStilteTimer();
 
   rec.onresult = (e) => {
     if (!actiefLuisteren || vraagBeantwoord || handmatigAanHetTypen) return;
@@ -367,8 +357,8 @@ function startLuisteren() {
     huidigeTekst = voorlopig.trim();
     const totaal = (opgeslagenTekst + ' ' + huidigeTekst).trim();
     document.getElementById('typVak').value = totaal;
-    document.getElementById('status').innerText = 'Gehoord: "' + totaal + '"';
-    if (!isIOS) resetStilteTimer();
+    document.getElementById('status').innerText = 'Gehoord: "' + totaal + '" (controleert over ' + haalLuisterSeconden() + ' sec)...';
+    resetStilteTimer();
   };
 
   rec.onerror = (e) => {
@@ -383,22 +373,10 @@ function startLuisteren() {
       opgeslagenTekst = (opgeslagenTekst + ' ' + huidigeTekst).trim();
       huidigeTekst = '';
     }
-    if (!vraagBeantwoord && !isIOS) {
+    if (!vraagBeantwoord) {
       herstartTimer = setTimeout(() => {
         if (actiefLuisteren && !vraagBeantwoord) startLuisteren();
-      }, 200);
-    } else if (isIOS && !vraagBeantwoord) {
-      const totaal = opgeslagenTekst.trim();
-      if (totaal !== '') {
-        controleer(totaal);
-      } else {
-        actiefLuisteren = false;
-        stopMicrofoonVolledig();
-        const btn = document.getElementById('btnStart');
-        btn.classList.remove('luistert');
-        btn.innerText = '🎤 Tik voor volgend woord';
-        document.getElementById('status').innerText = 'Niets gehoord. Tik opnieuw op de groene knop.';
-      }
+      }, 300);
     }
   };
 
